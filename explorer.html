@@ -222,7 +222,7 @@
     <h1>OSCAL&nbsp;Explorer<span class="sub" id="stdSub"></span></h1>
   </a>
   <span class="ver" id="verLabel"></span>
-  <input id="gsearch" placeholder="Search this catalog — id, label, or any word in statements, objectives, guidance…">
+  <input id="gsearch" placeholder="Search this catalog - id, label, or any word in statements, objectives, guidance…">
   <div class="tgls">
     <span class="tgl on" id="tglIds" title="Show OSCAL ids">IDs</span>
     <span class="tgl on" id="tglRel" title="Highlight relationships on hover/click">Relations</span>
@@ -248,7 +248,9 @@
 /* ---------------- helpers ---------------- */
 const $=(s,r=document)=>r.querySelector(s);
 const qp=new URLSearchParams(location.search);
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* normalize em/en dashes to hyphen on display (source JSON is kept verbatim) */
+const DASH=new RegExp("[\\u2014\\u2013]","g");
+const esc=s=>String(s==null?"":s).replace(DASH,"-").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function getParam(name,def){const v=qp.get(name);return v==null?def:v;}
 function stripTags(s){return String(s).replace(/<[^>]+>/g,"");}
 function clip(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+"…":s;}
@@ -801,7 +803,7 @@ async function boot(){
     fail('Could not load catalog',esc(e.message)+'<br><br>If you opened this file directly from disk, the browser blocks local fetch - use the GitHub Pages / hosted version, or run a local web server.');
     return;
   }
-  const short=stdName||META.title.split(/[:–]/)[0];
+  const short=stdName||META.title.split(":")[0];
   $('#stdSub').textContent='· '+short;
   document.title=short+' - OSCAL Explorer';
   $('#verLabel').textContent=META.version?('v'+META.version):'';
