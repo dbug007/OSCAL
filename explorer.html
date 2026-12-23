@@ -63,6 +63,8 @@
   #sidehead .mini{font-size:11px;color:var(--muted);margin-top:2px}
   #tree{padding:6px 6px 80px}
   #main{flex:1;overflow:auto;padding:0 30px 140px}
+  body.nonav #side{display:none}
+  body.nonav #main{padding:0 max(30px,6vw) 140px}
 
   /* ===== tree ===== */
   .row{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;border-radius:3px;
@@ -131,18 +133,19 @@
   .refchip a{color:var(--lpurple);font-size:12px;word-break:break-all}
 
   /* ODP cards */
-  .odp{border:1px solid var(--line);border-left:3px solid var(--param);border-radius:4.5px;padding:11px 13px;margin:9px 0;background:#fbfeff;scroll-margin-top:90px}
+  .odpwrap{columns:300px;column-gap:12px}
+  .odp{border:1px solid var(--line);border-left:3px solid var(--param);border-radius:4.5px;padding:9px 12px;margin:0 0 12px;background:#fbfeff;scroll-margin-top:90px;break-inside:avoid}
   .odp.prm{border-left-color:#9a8aa3;background:#fafafc}
   .odp .otop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .odp .otag{font-family:"Source Code Pro",Consolas,monospace;font-size:12px;font-weight:700;color:var(--param)}
   .odp.prm .otag{color:#47505c}
   .odp .kind{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#ffffff;background:var(--param);border-radius:2px;padding:1px 7px;font-weight:700}
   .odp.prm .kind{background:#9a8aa3}
-  .odp .odesc{color:var(--ink);margin-top:5px}
-  .odp .sel{margin-top:7px}
-  .odp .choice{display:inline-block;background:#ffffff;border:1px solid #cae9ec;border-radius:2.5px;padding:1px 9px;margin:3px 6px 0 0;font-size:13px}
-  .odp .guide{margin-top:6px;color:var(--muted);font-size:13px}
-  .usedby{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+  .odp .odesc{color:var(--ink);margin-top:3px;font-size:13.5px;line-height:1.45}
+  .odp .sel{margin-top:5px;font-size:13px}
+  .odp .choice{display:inline-block;background:#ffffff;border:1px solid #cae9ec;border-radius:2.5px;padding:1px 8px;margin:2px 5px 0 0;font-size:12.5px}
+  .odp .guide{margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.4}
+  .usedby{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
   .usedby .lbl{font-size:11px;color:var(--muted);margin-right:2px;font-weight:600}
   .ubchip{cursor:pointer;font-family:"Source Code Pro",monospace;font-size:11px;border-radius:3px;padding:1px 7px;border:1px solid}
   .ubchip.smt{color:var(--deep);background:#e5e2ef;border-color:#cdc9dd}
@@ -227,6 +230,7 @@
   <div class="tgls">
     <span class="tgl on" id="tglIds" title="Show OSCAL ids">IDs</span>
     <span class="tgl on" id="tglRel" title="Highlight relationships on hover/click">Relations</span>
+    <span class="tgl on" id="tglNav" title="Show or hide the left navigation for a wider view">Nav</span>
   </div>
   <div id="legend">
     <span><i class="dot" style="background:#0e7a73"></i>parameter / ODP</span>
@@ -525,7 +529,7 @@ function renderMethods(c){
 function renderODPs(c,rel){
   const params=(c.params||[]);
   if(!params.length) return '';
-  let h='<div class="rhint">Hover a <b>parameter</b> chip to trace it across the statement and objectives; click to pin and jump.</div>';
+  let h='<div class="rhint">Hover a <b>parameter</b> chip to trace it across the statement and objectives; click to pin and jump.</div><div class="odpwrap">';
   params.forEach(p=>{
     const code=paramCode(p); const isODP=/odp/i.test(p.id)||/sp800-53a/.test(JSON.stringify(p.props||[]));
     h+='<div class="odp'+(isODP?'':' prm')+'" id="odp-'+esc(p.id)+'" data-kind="odp" data-oid="'+esc(p.id)+'">'+
@@ -549,7 +553,7 @@ function renderODPs(c,rel){
     }
     h+='</div>';
   });
-  return h;
+  return h+'</div>';
 }
 
 function renderGuidance(c){
@@ -817,6 +821,7 @@ async function boot(){
   // toggles
   $('#tglIds').addEventListener('click',function(){this.classList.toggle('on');document.body.classList.toggle('hide-ids',!this.classList.contains('on'));});
   $('#tglRel').addEventListener('click',function(){this.classList.toggle('on');relOn=this.classList.contains('on');if(!relOn){relPinned=false;clearRel();}});
+  $('#tglNav').addEventListener('click',function(){this.classList.toggle('on');document.body.classList.toggle('nonav',!this.classList.contains('on'));});
   // keyboard
   document.addEventListener('keydown',e=>{
     if(e.key==='/'&&document.activeElement!==$('#gsearch')){e.preventDefault();$('#gsearch').focus();}
