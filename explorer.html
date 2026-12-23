@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSCAL Catalog Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== FedRAMP 20x palette ===== */
+  :root{
+    --deep:#491C3D; --egg:#46254D; --lpurple:#782B65; --orange:#C84525; --yellow:#D9932A;
+    --bg:#F5F5FA; --panel:#ffffff; --ink:#1B1121; --muted:#6c6076; --line:#e6e1ec;
+    --accent:#782B65;
+    --param:#C84525; --param-bg:#fdf0ea;
+    --obj:#782B65; --obj-bg:#f4ecf3;
+    --smt:#491C3D;
+    --rel:#9a6a12; --rel-bg:#fbf4e5;
+    --ref:#46254D; --ref-bg:#f1ecf3;
+    --wd:#a11b2e; --chip:#f1eef5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.55 "Source Sans 3",-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  code,.mono{font-family:"Source Code Pro",Consolas,"Liberation Mono",Menlo,monospace}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ===== top bar ===== */
+  #top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:9px 18px;
+       background:linear-gradient(100deg,var(--deep) 0%,var(--egg) 55%,var(--lpurple) 140%);
+       color:#fff;border-bottom:3px solid var(--orange)}
+  #top .home{display:flex;align-items:center;gap:9px;white-space:nowrap}
+  #top .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+             display:flex;align-items:center;justify-content:center;font-weight:700;color:#2a1024;font-size:14px;flex:none}
+  #top h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.2px}
+  #top h1 .sub{font-weight:400;color:#e3d2e4;font-size:12px;margin-left:6px}
+  #top .ver{font-size:11px;color:#e0c6a9;background:rgba(0,0,0,.18);padding:2px 8px;border-radius:20px}
+  #gsearch{flex:1;max-width:460px;padding:7px 12px;border-radius:7px;
+           border:1px solid #6a4a63;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
+  #gsearch::placeholder{color:#d9c4d8}
+  #gsearch:focus{outline:none;border-color:var(--yellow);background:rgba(255,255,255,.18)}
+  #legend{display:flex;gap:12px;font-size:11px;color:#eadff0;flex-wrap:wrap}
+  #legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  #top a.back{color:#f3e3d7;font-size:12px;border:1px solid #7a5872;padding:4px 10px;border-radius:7px;white-space:nowrap}
+  #top a.back:hover{background:rgba(255,255,255,.12);text-decoration:none;border-color:var(--yellow)}
+
+  #wrap{display:flex;height:calc(100vh - 52px)}
+  #side{width:350px;min-width:260px;max-width:560px;overflow:auto;background:var(--panel);
+        border-right:1px solid var(--line);resize:horizontal}
+  #sidehead{position:sticky;top:0;background:var(--panel);padding:10px 12px 8px;border-bottom:1px solid var(--line);z-index:5}
+  #sidehead .stdname{font-weight:700;color:var(--deep);font-size:13px;line-height:1.3}
+  #sidehead .mini{font-size:11px;color:var(--muted);margin-top:2px}
+  #tree{padding:6px 6px 80px}
+  #main{flex:1;overflow:auto;padding:0 30px 140px}
+
+  /* ===== tree ===== */
+  .row{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;border-radius:6px;
+       white-space:nowrap;overflow:hidden}
+  .row:hover{background:#f6eff4}
+  .row.sel{background:#efe2ec;box-shadow:inset 3px 0 0 var(--orange)}
+  .row .tw{width:14px;color:var(--muted);flex:none;text-align:center;font-size:10px}
+  .row .lab{font-family:"Source Code Pro",Consolas,monospace;font-size:12px;color:var(--lpurple);flex:none;font-weight:600}
+  .grow>.row .lab,.grow>.row .nm{color:var(--deep)}
+  .grow>.row{font-weight:700}
+  .row .nm{overflow:hidden;text-overflow:ellipsis}
+  .row .ct{margin-left:auto;font-size:10px;color:#b4a7bd;flex:none}
+  .row.wd .nm{color:#b4a7bd;text-decoration:line-through}
+  .kids{margin-left:13px;border-left:1px solid #efe8f2}
+  .hidden{display:none}
+
+  /* ===== main ===== */
+  .crumb{position:sticky;top:0;background:var(--bg);padding:14px 0 6px;font-size:12px;color:var(--muted);z-index:10}
+  .crumb a{color:var(--lpurple)}
+  .hdr{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;padding:16px 20px;margin-top:4px;box-shadow:0 1px 2px rgba(73,28,61,.05)}
+  .hdr h2{margin:0 0 4px;font-size:22px;color:var(--deep);font-weight:700}
+  .hdr .idline{font-family:"Source Code Pro",Consolas,monospace;color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--chip);color:#54475c;border:1px solid var(--line);font-weight:600}
+  .badge.wd{background:#fbe8eb;color:var(--wd);border-color:#f0c6ce}
+  .badge.assure{background:#fbf4e5;color:#8a5e10;border-color:#eddcb4}
+  .badge.enh{background:#f4ecf3;color:var(--lpurple);border-color:#e2d2e0}
+  .badge.impl{background:#efe9f3;color:var(--egg);border-color:#ddd0e4}
+
+  nav.secnav{position:sticky;top:0;z-index:12;display:flex;gap:6px;flex-wrap:wrap;padding:11px 0;
+             background:var(--bg);margin-top:8px;border-bottom:1px solid var(--line)}
+  nav.secnav a{font-size:12px;padding:5px 11px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600}
+  nav.secnav a:hover{border-color:var(--orange);color:var(--orange);text-decoration:none}
+
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:16px;box-shadow:0 1px 2px rgba(73,28,61,.04)}
+  section.card>h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--lpurple);font-weight:700;
+                  display:flex;align-items:center;gap:8px}
+  section.card>h3 .cnt{font-weight:400;color:#b4a7bd;text-transform:none;letter-spacing:0}
+
+  /* trees (statement / objective) */
+  ul.tree{list-style:none;margin:0;padding:0}
+  ul.tree ul{list-style:none;margin:3px 0;padding-left:20px;border-left:1px dashed #e9e1ee}
+  li.node{margin:4px 0}
+  .node .lrow{display:flex;gap:9px;align-items:flex-start}
+  .nlab{font-family:"Source Code Pro",Consolas,monospace;color:#9a8aa3;flex:none;min-width:30px;font-size:12px;padding-top:2px}
+  .ntext{flex:1}
+  .a53{font-family:"Source Code Pro",Consolas,monospace;font-size:11px;color:var(--obj);background:var(--obj-bg);
+       padding:0 5px;border-radius:4px;border:1px solid #e2d2e0;margin-right:6px;white-space:nowrap}
+
+  /* chips / links */
+  .pchip{cursor:pointer;background:var(--param-bg);color:var(--param);border:1px solid #f1cdbd;
+         border-radius:5px;padding:0 6px;font-size:13px;white-space:normal;font-weight:600}
+  .pchip:hover{background:#fbe2d6;text-decoration:none}
+  .pchip .code{font-family:"Source Code Pro",monospace;font-size:10px;opacity:.75;margin-right:3px}
+  .xref{cursor:pointer;display:inline-block;font-family:"Source Code Pro",Consolas,monospace;font-size:12px;
+        color:var(--rel);background:var(--rel-bg);border:1px solid #ecdcb9;border-radius:6px;padding:1px 8px;margin:2px 5px 2px 0;font-weight:600}
+  .xref:hover{background:#f6e9cb;text-decoration:none}
+  .xref.req{color:var(--orange);background:var(--param-bg);border-color:#f1cdbd}
+  .xref.wdlink{color:var(--wd);background:#fbe8eb;border-color:#f0c6ce}
+  .refchip{display:block;font-size:13px;background:var(--ref-bg);border:1px solid #e2d6e6;border-left:3px solid var(--egg);border-radius:7px;
+           padding:8px 12px;margin:7px 0;color:#3f2a44}
+  .refchip .rt{font-weight:700;color:var(--egg)}
+  .refchip .rc{color:#5c4e63;font-size:12px;margin-top:2px}
+  .refchip a{color:var(--lpurple);font-size:12px;word-break:break-all}
+
+  /* ODP cards */
+  .odp{border:1px solid var(--line);border-left:3px solid var(--param);border-radius:9px;padding:11px 13px;margin:9px 0;background:#fffdfb;scroll-margin-top:70px}
+  .odp.prm{border-left-color:#9a8aa3;background:#fafafc}
+  .odp .otop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .odp .otag{font-family:"Source Code Pro",Consolas,monospace;font-size:12px;font-weight:700;color:var(--param)}
+  .odp.prm .otag{color:#54475c}
+  .odp .kind{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--param);border-radius:4px;padding:1px 7px;font-weight:700}
+  .odp.prm .kind{background:#9a8aa3}
+  .odp .odesc{color:var(--ink);margin-top:5px}
+  .odp .sel{margin-top:7px}
+  .odp .choice{display:inline-block;background:#fff;border:1px solid #ecd6ca;border-radius:5px;padding:1px 9px;margin:3px 6px 0 0;font-size:13px}
+  .odp .guide{margin-top:6px;color:var(--muted);font-size:13px}
+
+  /* assessment methods */
+  .methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .method{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff}
+  .method .mh{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  .method.EXAMINE{border-top:3px solid var(--lpurple)} .method.EXAMINE .mh{color:var(--lpurple)}
+  .method.INTERVIEW{border-top:3px solid var(--orange)} .method.INTERVIEW .mh{color:var(--orange)}
+  .method.TEST{border-top:3px solid var(--yellow)} .method.TEST .mh{color:#9a6a12}
+  .method .mo{white-space:pre-wrap;font-size:13px;color:#3a2e40;margin-top:7px}
+
+  .prose{white-space:pre-wrap;color:#2c2233}
+  .muted{color:var(--muted)}
+  .empty{color:#b4a7bd;font-style:italic}
+
+  /* overview */
+  .ov{padding-top:18px}
+  .ovh{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;padding:18px 22px}
+  .ovh h2{margin:0 0 6px;color:var(--deep);font-size:22px}
+  .famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;margin-top:16px}
+  .famcard{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px;cursor:pointer;transition:.12s;box-shadow:0 1px 2px rgba(73,28,61,.04)}
+  .famcard:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 18px rgba(73,28,61,.09)}
+  .famcard .fid{font-family:"Source Code Pro",monospace;font-size:11px;color:var(--orange);font-weight:700;text-transform:uppercase}
+  .famcard .ft{font-weight:700;color:var(--deep);margin:4px 0 2px;font-size:15px}
+  .famcard .fc{font-size:12px;color:var(--muted)}
+
+  #loading{display:flex;align-items:center;justify-content:center;height:60vh;flex-direction:column;gap:14px;color:var(--muted)}
+  .spin{width:34px;height:34px;border:3px solid #e6dcec;border-top-color:var(--orange);border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .err{max-width:620px;margin:60px auto;background:#fff;border:1px solid #f0c6ce;border-left:5px solid var(--wd);border-radius:12px;padding:20px 24px}
+  .err h3{color:var(--wd);margin:0 0 8px}
+  mark{background:var(--yellow);color:#2a1024;border-radius:3px;padding:0 1px}
+</style>
+</head>
+<body>
+<div id="top">
+  <a class="home" href="index.html">
+    <span class="mark">O</span>
+    <h1>OSCAL&nbsp;Explorer<span class="sub" id="stdSub"></span></h1>
+  </a>
+  <span class="ver" id="verLabel"></span>
+  <input id="gsearch" placeholder="Search controls (id, title, label)… e.g. ac-2, encryption">
+  <div id="legend">
+    <span><i class="dot" style="background:#C84525"></i>parameter / ODP</span>
+    <span><i class="dot" style="background:#782B65"></i>objective ↔ statement</span>
+    <span><i class="dot" style="background:#D9932A"></i>related control</span>
+    <span><i class="dot" style="background:#46254D"></i>reference</span>
+  </div>
+  <a class="back" href="index.html">← All standards</a>
+</div>
+<div id="wrap">
+  <div id="side">
+    <div id="sidehead"><div class="stdname" id="sideStd">Loading…</div><div class="mini" id="sideMini"></div></div>
+    <div id="tree"></div>
+  </div>
+  <div id="main"><div id="loading"><div class="spin"></div><div>Parsing OSCAL catalog…</div></div></div>
+</div>
+
+<script>
+"use strict";
+/* ---------------- helpers ---------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const qp=new URLSearchParams(location.search);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function getParam(name,def){const v=qp.get(name);return v==null?def:v;}
+
+/* global indices built after load */
+let CAT=null, PARAMS={}, RES={}, CTRL={}, PARENT={}, FAMS=[], FLAT=[], META={};
+
+/* ---------- OSCAL walking ---------- */
+function walkGroups(node,cb,parentGroup){
+  (node.groups||[]).forEach(g=>{cb(g,parentGroup);walkGroups(g,cb,g);});
+}
+function walkControls(node,cb,parentCtrl){
+  (node.controls||[]).forEach(c=>{cb(c,parentCtrl);walkControls(c,cb,c);});
+  (node.groups||[]).forEach(g=>walkControls(g,cb,null));
+}
+function propVal(obj,name,cls){
+  const ps=(obj&&obj.props)||[];
+  const m=ps.find(p=>p.name===name&&(cls===undefined||p.class===cls));
+  return m?m.value:(ps.find(p=>p.name===name)||{}).value;
+}
+function ctrlLabel(c){
+  const ps=(c.props||[]).filter(p=>p.name==="label");
+  const plain=ps.find(p=>!p.class); if(plain) return plain.value;
+  const zp=ps.find(p=>p.class==="zero-padded"); if(zp) return zp.value;
+  if(ps[0]) return ps[0].value;
+  return (c.id||"").toUpperCase();
+}
+function isWithdrawn(c){return propVal(c,"status")==="withdrawn";}
+
+/* ---------- parameter display ---------- */
+function paramCode(p){return propVal(p,"label","sp800-53a")||propVal(p,"label")||"";}
+function paramText(p){
+  if(p.label) return p.label;
+  if(p.select){
+    const ch=(p.select.choice||[]).map(resolveInline);
+    const hm=p.select["how-many"]==="one-or-more"?"one or more of: ":"";
+    return hm+ch.join("  |  ");
+  }
+  if(p.guidelines&&p.guidelines[0]&&p.guidelines[0].prose) return p.guidelines[0].prose;
+  return p.id;
+}
+/* resolve {{ insert: param, ID }} inside a prose string -> chips (returns HTML) */
+function resolveInline(prose){
+  if(prose==null) return "";
+  return esc(prose).replace(/\{\{\s*insert:\s*param,\s*([^}\s,]+)[^}]*\}\}/g,(m,id)=>{
+    const p=PARAMS[id];
+    if(!p) return '<span class="pchip">[ '+esc(id)+' ]</span>';
+    const code=paramCode(p); const txt=paramText(p);
+    return '<a class="pchip" href="#odp-'+esc(id)+'" title="'+esc(code+' — '+stripTags(txt))+'">'+
+           (code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</a>';
+  });
+}
+function stripTags(s){return String(s).replace(/<[^>]+>/g,"");}
+function clip(s,n){s=String(s);return s.length>n?s.slice(0,n-1)+"…":s;}
+
+/* ---------- references ---------- */
+function resolveRef(href){
+  if(href&&!href.startsWith("#")) return {title:href.replace(/^https?:\/\//,""),cite:"",link:href};
+  const uuid=(href||"").replace(/^#/,"");
+  const r=RES[uuid];
+  if(!r) return {title:uuid,cite:"",link:""};
+  const link=(r.rlinks&&r.rlinks[0]&&r.rlinks[0].href)||(r.citation&&r.citation.rlinks&&r.citation.rlinks[0])||"";
+  return {title:r.title||uuid, cite:(r.citation&&r.citation.text)||"", link};
+}
+
+/* ---------- build indices ---------- */
+function buildIndex(cat){
+  const md=cat.metadata||{};
+  META={title:md.title||"OSCAL Catalog",version:md.version||"",oscal:(md["oscal-version"]||""),modified:md["last-modified"]||md.published||""};
+  (cat["back-matter"]&&cat["back-matter"].resources||[]).forEach(r=>RES[r.uuid]=r);
+  walkControls(cat,(c,parent)=>{
+    CTRL[c.id]=c;
+    if(parent) PARENT[c.id]=parent.id;
+    (c.params||[]).forEach(p=>PARAMS[p.id]=p);
+    FLAT.push({id:c.id,label:ctrlLabel(c),title:c.title||"",wd:isWithdrawn(c)});
+  });
+  // families = top-level groups; if none, synthesize one
+  FAMS=(cat.groups||[]);
+  if(!FAMS.length && (cat.controls||[]).length) FAMS=[{id:"_all",title:cat.title||"Controls",controls:cat.controls}];
+}
+
+/* ---------- sidebar tree ---------- */
+function controlCount(g){let n=0;walkControls(g,c=>{if(!PARENT[c.id]||!CTRL[PARENT[c.id]])n++;});return n;}
+function treeGroup(g,depth){
+  const kidGroups=g.groups||[], kidCtrls=g.controls||[];
+  const id=g.id||("g"+Math.random());
+  const total=[]; walkControls(g,c=>total.push(c));
+  let h='<div class="grow" data-g="'+esc(id)+'">';
+  h+='<div class="row grp" data-exp="0" onclick="toggleRow(this)">'+
+     '<span class="tw">▸</span><span class="nm">'+esc(g.title||id)+'</span>'+
+     '<span class="ct">'+total.length+'</span></div>';
+  h+='<div class="kids hidden">';
+  kidGroups.forEach(sg=>h+=treeGroup(sg,depth+1));
+  kidCtrls.forEach(c=>h+=treeControl(c,depth+1));
+  h+='</div></div>';
+  return h;
+}
+function treeControl(c,depth){
+  const kids=c.controls||[];
+  const wd=isWithdrawn(c)?' wd':'';
+  const tw=kids.length?'▸':'·';
+  let h='<div class="ctl" data-c="'+esc(c.id)+'">';
+  h+='<div class="row'+wd+'" data-exp="0" onclick="rowClick(event,this,\''+esc(c.id)+'\')">'+
+     '<span class="tw">'+tw+'</span>'+
+     '<span class="lab">'+esc(ctrlLabel(c))+'</span>'+
+     '<span class="nm">'+esc(c.title||"")+'</span>'+
+     (kids.length?'<span class="ct">'+kids.length+'</span>':'')+'</div>';
+  if(kids.length){h+='<div class="kids hidden">';kids.forEach(k=>h+=treeControl(k,depth+1));h+='</div>';}
+  h+='</div>';
+  return h;
+}
+function toggleRow(row){
+  const kids=row.parentElement.querySelector(':scope > .kids');
+  if(!kids) return;
+  const open=row.getAttribute('data-exp')==='1';
+  row.setAttribute('data-exp',open?'0':'1');
+  kids.classList.toggle('hidden',open);
+  const tw=row.querySelector('.tw'); if(tw&&tw.textContent!=='·') tw.textContent=open?'▸':'▾';
+}
+function rowClick(ev,row,id){
+  if(ev.target.classList.contains('tw')){toggleRow(row);return;}
+  selectControl(id);
+}
+
+/* ---------- selection ---------- */
+function selectControl(id,push){
+  const c=CTRL[id]; if(!c) return;
+  document.querySelectorAll('.row.sel').forEach(r=>r.classList.remove('sel'));
+  const node=document.querySelector('.ctl[data-c="'+cssEsc(id)+'"] > .row');
+  if(node){node.classList.add('sel');expandTo(node);node.scrollIntoView({block:'nearest'});}
+  renderControl(c);
+  if(push!==false) history.replaceState(null,"",location.pathname+location.search.replace(/([?&])c=[^&]*/,'$1')+ '');
+  location.hash='c-'+id;
+  $('#main').scrollTop=0;
+}
+function cssEsc(s){return (window.CSS&&CSS.escape)?CSS.escape(s):String(s).replace(/[^\w-]/g,'\\$&');}
+function expandTo(el){
+  let p=el.parentElement;
+  while(p&&p.id!=='tree'){
+    if(p.classList&&p.classList.contains('kids')){p.classList.remove('hidden');
+      const r=p.parentElement.querySelector(':scope > .row');
+      if(r){r.setAttribute('data-exp','1');const tw=r.querySelector('.tw');if(tw&&tw.textContent!=='·')tw.textContent='▾';}}
+    p=p.parentElement;
+  }
+}
+
+/* ---------- parts rendering ---------- */
+function partsByName(c,name){return (c.parts||[]).filter(p=>p.name===name);}
+function partDeep(c,name){const out=[];(function rec(ps){(ps||[]).forEach(p=>{if(p.name===name)out.push(p);rec(p.parts);});})(c.parts);return out;}
+
+function renderStatementTree(parts){
+  if(!parts.length) return '';
+  const build=nodes=>{
+    let h='<ul class="tree">';
+    nodes.forEach(p=>{
+      const lab=propVal(p,"label")||"";
+      const prose=p.prose!=null?resolveInline(p.prose):"";
+      const kids=(p.parts||[]).filter(x=>x.name==="item"||x.name==="statement");
+      h+='<li class="node"><div class="lrow">'+
+         (lab?'<span class="nlab">'+esc(lab)+'</span>':'<span class="nlab"></span>')+
+         '<span class="ntext">'+prose+'</span></div>';
+      if(kids.length)h+=build(kids);
+      h+='</li>';
+    });
+    return h+'</ul>';
+  };
+  // a statement part itself may hold prose + item children
+  let roots=[];
+  parts.forEach(sp=>{
+    if(sp.prose!=null&&sp.prose!=="") roots.push(sp);
+    (sp.parts||[]).forEach(x=>{if(x.name==="item"||x.name==="statement")roots.push(x);});
+  });
+  if(!roots.length) roots=parts;
+  return build(roots);
+}
+
+function renderObjectiveTree(parts){
+  const build=nodes=>{
+    let h='<ul class="tree">';
+    nodes.forEach(p=>{
+      const lab=propVal(p,"label")||"";
+      const kids=(p.parts||[]).filter(x=>x.name==="assessment-objective"||x.name==="objective");
+      const prose=p.prose!=null?resolveInline(p.prose):"";
+      h+='<li class="node"><div class="lrow">'+
+         '<span class="ntext">'+(lab?'<span class="a53">'+esc(lab)+'</span>':'')+prose+'</span></div>';
+      if(kids.length)h+=build(kids);
+      h+='</li>';
+    });
+    return h+'</ul>';
+  };
+  // objective roots: top assessment-objective parts; descend into their children
+  let roots=[];
+  parts.forEach(o=>{
+    const kids=(o.parts||[]).filter(x=>x.name==="assessment-objective"||x.name==="objective");
+    if(kids.length) kids.forEach(k=>roots.push(k)); else roots.push(o);
+  });
+  return build(roots);
+}
+
+function renderMethods(c){
+  const methods=partDeep(c,"assessment-method");
+  if(!methods.length) return '';
+  let h='<div class="methods">';
+  methods.forEach(m=>{
+    const kind=(propVal(m,"method")||"").toUpperCase();
+    const objs=(m.parts||[]).filter(p=>p.name==="assessment-objects").map(p=>p.prose).filter(Boolean).join("\n\n");
+    h+='<div class="method '+esc(kind)+'"><div class="mh">'+esc(kind||"METHOD")+'</div>'+
+       '<div class="mo">'+esc(objs||"—")+'</div></div>';
+  });
+  return h+'</div>';
+}
+
+function renderODPs(c){
+  const params=(c.params||[]);
+  if(!params.length) return '';
+  let h='';
+  params.forEach(p=>{
+    const code=paramCode(p); const isODP=/odp/i.test(p.id)||/sp800-53a/.test(JSON.stringify(p.props||[]));
+    h+='<div class="odp'+(isODP?'':' prm')+'" id="odp-'+esc(p.id)+'">'+
+       '<div class="otop"><span class="otag">'+esc(code||p.id)+'</span>'+
+       '<span class="kind">'+(isODP?'ODP':'parameter')+'</span></div>';
+    if(p.label) h+='<div class="odesc">'+resolveInline(p.label)+'</div>';
+    if(p.select){
+      const hm=p.select["how-many"]==="one-or-more"?'Selection (one or more):':'Selection (one):';
+      h+='<div class="sel"><b>'+hm+'</b><br>'+(p.select.choice||[]).map(ch=>'<span class="choice">'+resolveInline(ch)+'</span>').join('')+'</div>';
+    }
+    (p.guidelines||[]).forEach(g=>{if(g.prose)h+='<div class="guide">'+resolveInline(g.prose)+'</div>';});
+    h+='</div>';
+  });
+  return h;
+}
+
+function renderGuidance(c){
+  const gs=partsByName(c,"guidance").concat(partsByName(c,"overview"),partsByName(c,"example"));
+  if(!gs.length) return '';
+  return gs.map(g=>{
+    const nm=g.name==="example"?"Example":(g.name==="overview"?"Overview":"");
+    return (nm?'<div class="muted" style="font-weight:700;margin-top:6px">'+nm+'</div>':'')+
+           '<div class="prose">'+resolveInline(g.prose||"")+'</div>';
+  }).join('');
+}
+
+function renderRelated(c){
+  const links=(c.links||[]);
+  const rel=links.filter(l=>l.rel==="related"||l.rel==="required");
+  if(!rel.length) return '';
+  return rel.map(l=>{
+    const id=(l.href||"").replace(/^#/,"");
+    const t=CTRL[id];
+    const cls=l.rel==="required"?' req':'';
+    return '<a class="xref'+cls+'" onclick="selectControl(\''+esc(id)+'\')" title="'+esc(t?t.title:id)+'">'+
+           esc(t?ctrlLabel(t):id)+(l.rel==="required"?' ⚑':'')+'</a>';
+  }).join('');
+}
+
+function renderReferences(c){
+  const refs=(c.links||[]).filter(l=>l.rel==="reference"||l.rel==="external_reference");
+  if(!refs.length) return '';
+  const seen=new Set(); let h='';
+  refs.forEach(l=>{
+    const r=resolveRef(l.href); if(!r) return;
+    const key=r.title+r.link; if(seen.has(key))return; seen.add(key);
+    h+='<div class="refchip"><div class="rt">'+esc(r.title)+'</div>'+
+       (r.cite?'<div class="rc">'+esc(r.cite)+'</div>':'')+
+       (r.link?'<a href="'+esc(r.link)+'" target="_blank" rel="noopener">'+esc(r.link)+'</a>':'')+'</div>';
+  });
+  return h;
+}
+
+function renderWithdrawn(c){
+  const links=(c.links||[]).filter(l=>l.rel==="incorporated-into"||l.rel==="incorporated_into"||l.rel==="moved-to"||l.rel==="moved_to"||l.rel==="addressed_by");
+  if(!links.length) return '';
+  return '<p class="muted">Withdrawn — see:</p>'+links.map(l=>{
+    const id=(l.href||"").replace(/^#/,""); const t=CTRL[id];
+    return '<a class="xref wdlink" onclick="selectControl(\''+esc(id)+'\')">'+esc(t?ctrlLabel(t):id)+'</a>';
+  }).join('');
+}
+
+/* ---------- control detail ---------- */
+function renderControl(c){
+  const label=ctrlLabel(c), wd=isWithdrawn(c);
+  const parentId=PARENT[c.id], parent=parentId&&CTRL[parentId];
+  const fam=famOf(c.id);
+  const sections=[];
+  const stmt=partsByName(c,"statement");
+  const odpHtml=renderODPs(c);
+  const objs=partDeep(c,"assessment-objective").concat(partDeep(c,"objective"));
+  const methHtml=renderMethods(c);
+  const gdnHtml=renderGuidance(c);
+  const relHtml=renderRelated(c);
+  const refHtml=renderReferences(c);
+
+  let badges='';
+  if(wd) badges+='<span class="badge wd">Withdrawn</span>';
+  if(parent) badges+='<span class="badge enh">Enhancement of '+esc(ctrlLabel(parent))+'</span>';
+  const impl=propVal(c,"implementation-level"); if(impl) badges+='<span class="badge impl">'+esc(impl)+'</span>';
+  if(propVal(c,"contributes-to-assurance")==="true") badges+='<span class="badge assure">Supports assurance</span>';
+  const prio=propVal(c,"priority"); if(prio) badges+='<span class="badge">Priority '+esc(prio)+'</span>';
+
+  const nav=[];
+  let body='';
+  function sec(id,title,cnt,html){if(!html)return;nav.push('<a href="#'+id+'">'+title+'</a>');
+    body+='<section class="card" id="'+id+'"><h3>'+title+(cnt?' <span class="cnt">'+cnt+'</span>':'')+'</h3>'+html+'</section>';}
+
+  if(wd) body+='<section class="card">'+renderWithdrawn(c)+'</section>';
+  sec('sec-stmt','Control Statement','',renderStatementTree(stmt));
+  sec('sec-odp','Parameters & ODPs',(c.params||[]).length||'',odpHtml);
+  sec('sec-obj','Assessment Objectives','',objs.length?renderObjectiveTree(partDeep(c,"assessment-objective").length?topObjectives(c,"assessment-objective"):topObjectives(c,"objective")):'');
+  sec('sec-mth','Assessment Methods','',methHtml);
+  sec('sec-gdn','Guidance',' ',gdnHtml);
+  sec('sec-rel','Related Controls','',relHtml);
+  sec('sec-ref','References','',refHtml);
+
+  const crumb='<div class="crumb"><a onclick="showOverview()">'+esc(META.title.split(":")[0])+'</a> › '+
+     (fam?'<a onclick="selectFamily(\''+esc(fam.id)+'\')">'+esc(fam.title)+'</a> › ':'')+
+     (parent?'<a onclick="selectControl(\''+esc(parent.id)+'\')">'+esc(ctrlLabel(parent))+'</a> › ':'')+esc(label)+'</div>';
+
+  $('#main').innerHTML=crumb+
+    '<div class="hdr"><div class="idline">'+esc(label)+'</div><h2>'+esc(c.title||"")+'</h2>'+
+    (badges?'<div class="badges">'+badges+'</div>':'')+'</div>'+
+    (nav.length?'<nav class="secnav">'+nav.join('')+'</nav>':'')+
+    (body||'<section class="card"><p class="empty">No further detail in this catalog for this control.</p></section>');
+}
+function topObjectives(c,name){
+  // return top-level objective parts (the outer wrapper), renderObjectiveTree descends
+  return partsByName(c,name);
+}
+function famOf(id){
+  for(const f of FAMS){let hit=false;walkControls(f,x=>{if(x.id===id)hit=true;});if(hit)return f;}
+  return null;
+}
+
+/* ---------- overview ---------- */
+function showOverview(){
+  document.querySelectorAll('.row.sel').forEach(r=>r.classList.remove('sel'));
+  let cards='';
+  FAMS.forEach(f=>{
+    let n=0;walkControls(f,x=>{if(!PARENT[x.id])n++;});
+    cards+='<div class="famcard" onclick="selectFamily(\''+esc(f.id)+'\')">'+
+      '<div class="fid">'+esc(shortFam(f))+'</div>'+
+      '<div class="ft">'+esc(f.title||f.id)+'</div>'+
+      '<div class="fc">'+n+' controls</div></div>';
+  });
+  let total=FLAT.length;
+  $('#main').innerHTML='<div class="ov"><div class="ovh"><h2>'+esc(META.title)+'</h2>'+
+    '<div class="muted">Version '+esc(META.version)+(META.oscal?' · OSCAL '+esc(META.oscal):'')+' · '+total+' controls across '+FAMS.length+' groups</div></div>'+
+    '<div class="famgrid">'+cards+'</div></div>';
+  $('#main').scrollTop=0;
+}
+function shortFam(f){const id=(f.id||"").replace(/^SP_800_\d+_/,'').toUpperCase();return id.length>10?(f.title||id).slice(0,14):id;}
+function selectFamily(fid){
+  const f=FAMS.find(x=>x.id===fid); if(!f)return;
+  // select first control in family
+  let first=null;walkControls(f,c=>{if(!first&&!PARENT[c.id])first=c;});
+  if(first) selectControl(first.id);
+  const grow=document.querySelector('.grow[data-g="'+cssEsc(fid)+'"] > .row');
+  if(grow){grow.setAttribute('data-exp','1');const k=grow.parentElement.querySelector(':scope>.kids');if(k)k.classList.remove('hidden');}
+}
+
+/* ---------- search ---------- */
+let searchT=null;
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  const tree=$('#tree');
+  if(!q){tree.querySelectorAll('.row').forEach(r=>r.classList.remove('hidden'));tree.querySelectorAll('.nm').forEach(n=>n.innerHTML=n.textContent);return;}
+  // show rows whose control matches; keep ancestors
+  const matchIds=new Set();
+  FLAT.forEach(f=>{if((f.id+' '+f.label+' '+f.title).toLowerCase().includes(q))matchIds.add(f.id);});
+  tree.querySelectorAll('.ctl').forEach(ctl=>{
+    const id=ctl.getAttribute('data-c');
+    const self=matchIds.has(id);
+    const descend=[...ctl.querySelectorAll('.ctl')].some(d=>matchIds.has(d.getAttribute('data-c')));
+    const row=ctl.querySelector(':scope > .row');
+    row.classList.toggle('hidden',!(self||descend));
+    if(self){const nm=row.querySelector('.nm');const t=CTRL[id]&&CTRL[id].title||'';
+      nm.innerHTML=hl(t,q)||hl(ctrlLabel(CTRL[id]),q);}
+    if(self||descend){const k=ctl.querySelector(':scope > .kids');if(k&&descend)k.classList.remove('hidden');
+      row.setAttribute('data-exp','1');const tw=row.querySelector('.tw');if(tw&&tw.textContent!=='·')tw.textContent='▾';}
+  });
+  // groups: show if any descendant control visible
+  tree.querySelectorAll('.grow').forEach(g=>{
+    const anyVisible=[...g.querySelectorAll('.ctl > .row')].some(r=>!r.classList.contains('hidden'));
+    const row=g.querySelector(':scope > .row');
+    row.classList.toggle('hidden',!anyVisible);
+    const k=g.querySelector(':scope > .kids'); if(anyVisible&&k){k.classList.remove('hidden');row.setAttribute('data-exp','1');const tw=row.querySelector('.tw');if(tw)tw.textContent='▾';}
+  });
+}
+function hl(t,q){t=String(t);const i=t.toLowerCase().indexOf(q);if(i<0)return esc(t);
+  return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length));}
+
+/* ---------- boot ---------- */
+async function boot(){
+  const src=getParam('src');
+  const stdName=getParam('name','');
+  if(!src){fail('No catalog specified','Open this page from the <a href="index.html">standards index</a>.');return;}
+  try{
+    const res=await fetch(src);
+    if(!res.ok) throw new Error('HTTP '+res.status+' fetching '+src);
+    const json=await res.json();
+    CAT=json.catalog||json;
+    buildIndex(CAT);
+  }catch(e){
+    fail('Could not load catalog',esc(e.message)+'<br><br>If you opened this file directly from disk, the browser blocks local fetch — use the GitHub Pages / hosted version, or run a local web server.');
+    return;
+  }
+  const short=stdName||META.title.split(/[:–]/)[0];
+  $('#stdSub').textContent='· '+short;
+  document.title=short+' — OSCAL Explorer';
+  $('#verLabel').textContent=META.version?('v'+META.version):'';
+  $('#sideStd').textContent=short;
+  $('#sideMini').textContent=(META.title.length>short.length?META.title:'')+' · '+FLAT.length+' controls';
+  // build tree
+  let th='';FAMS.forEach(f=>th+=treeGroup(f,0));$('#tree').innerHTML=th;
+  showOverview();
+  // search
+  $('#gsearch').addEventListener('input',e=>{clearTimeout(searchT);const v=e.target.value;searchT=setTimeout(()=>doSearch(v),140);});
+  // deep link
+  const want=getParam('c')||(location.hash.startsWith('#c-')?location.hash.slice(3):'');
+  if(want&&CTRL[want]) selectControl(want);
+}
+function fail(h,m){$('#main').innerHTML='<div class="err"><h3>'+h+'</h3><p>'+m+'</p></div>';
+  $('#sideStd').textContent='—';}
+window.toggleRow=toggleRow;window.rowClick=rowClick;window.selectControl=selectControl;
+window.showOverview=showOverview;window.selectFamily=selectFamily;
+boot();
+</script>
+</body>
+</html>

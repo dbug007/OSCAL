@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIST OSCAL Catalog Explorer</title>
+<meta name="description" content="Browse every NIST OSCAL control catalog, framework and baseline in one place, with a parsed interactive explorer for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#491C3D; --egg:#46254D; --lpurple:#782B65; --orange:#C84525; --yellow:#D9932A;
+    --bg:#F5F5FA; --panel:#ffffff; --ink:#1B1121; --muted:#6c6076; --line:#e6e1ec;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.6 "Source Sans 3",-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  code,.mono{font-family:"Source Code Pro",Consolas,monospace}
+  a{color:var(--lpurple);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ===== hero ===== */
+  header.hero{position:relative;overflow:hidden;color:#fff;
+    background:radial-gradient(1200px 500px at 85% -10%,rgba(200,69,37,.55),transparent 60%),
+               radial-gradient(900px 500px at 10% 120%,rgba(217,147,42,.35),transparent 55%),
+               linear-gradient(120deg,var(--deep) 0%,var(--egg) 55%,var(--lpurple) 120%);
+    border-bottom:4px solid var(--orange)}
+  .hero .bar{max-width:1180px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:12px}
+  .hero .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+              display:flex;align-items:center;justify-content:center;font-weight:900;color:#2a1024;font-size:18px}
+  .hero .brand{font-weight:700;letter-spacing:.3px}
+  .hero .brand small{display:block;font-weight:400;color:#e4d3e4;font-size:12px;letter-spacing:.5px}
+  .hero nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+  .hero nav a{color:#f2e4ef} .hero nav a:hover{color:#fff}
+  .hero .inner{max-width:1180px;margin:0 auto;padding:40px 28px 54px}
+  .hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:900;letter-spacing:-.5px;max-width:16ch}
+  .hero h1 .hl{color:var(--yellow)}
+  .hero p.lead{font-size:clamp(16px,2.2vw,20px);color:#eddff0;max-width:62ch;margin:0 0 26px}
+  .stats{display:flex;gap:30px;flex-wrap:wrap}
+  .stat .n{font-size:30px;font-weight:900;color:#fff;line-height:1}
+  .stat .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d7c2d7;margin-top:4px}
+  .hero .cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:9px;font-weight:700;font-size:15px;border:1px solid transparent}
+  .btn.primary{background:var(--orange);color:#fff} .btn.primary:hover{background:#b23c1f;text-decoration:none}
+  .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border-color:#8a6a84} .btn.ghost:hover{background:rgba(255,255,255,.16);text-decoration:none}
+
+  /* ===== body ===== */
+  main{max-width:1180px;margin:0 auto;padding:30px 28px 70px}
+  .toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 10px;position:sticky;top:0;background:var(--bg);padding:14px 0;z-index:20;border-bottom:1px solid var(--line)}
+  #filter{flex:1;min-width:220px;max-width:420px;padding:10px 14px;border-radius:9px;border:1px solid var(--line);font-size:15px;background:#fff}
+  #filter:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(200,69,37,.12)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fchip{font-size:13px;padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;font-weight:600}
+  .fchip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+
+  section.group{margin-top:34px}
+  section.group>h2{font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--lpurple);font-weight:700;
+    margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  section.group>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:16px}
+
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+    display:flex;flex-direction:column;transition:.14s;box-shadow:0 1px 2px rgba(73,28,61,.05)}
+  .card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 12px 30px rgba(73,28,61,.12)}
+  .card .tag{align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--egg);background:#f1ecf3;border:1px solid #e2d6e6;padding:2px 9px;border-radius:20px}
+  .card h3{margin:11px 0 2px;font-size:20px;color:var(--deep);font-weight:800;letter-spacing:-.2px}
+  .card .vt{font-family:"Source Code Pro",monospace;font-size:12px;color:var(--muted)}
+  .card .blurb{color:#413445;font-size:14.5px;margin:9px 0 14px;flex:1}
+  .card .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:11px}
+  .card .meta b{color:var(--deep);font-weight:800;font-size:15px;display:block;line-height:1}
+  .card .meta .ml{font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+  .card .actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .card .open{flex:1;text-align:center;background:var(--deep);color:#fff;font-weight:700;padding:10px;border-radius:9px;font-size:14px}
+  .card .open:hover{background:var(--orange);text-decoration:none}
+  .card .mini{font-size:12px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+  .card .mini:hover{color:var(--orange)}
+  .card.flag{border-color:#e7c9bd;box-shadow:0 2px 0 var(--orange),0 1px 2px rgba(73,28,61,.05)}
+  .card.flag::before{content:"★ Flagship";position:absolute;top:-10px;right:14px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px}
+
+  footer{border-top:1px solid var(--line);background:#fff}
+  footer .inner{max-width:1180px;margin:0 auto;padding:26px 28px;color:var(--muted);font-size:13px;display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+  footer a{color:var(--lpurple)}
+  footer .note{max-width:60ch}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="bar">
+    <span class="mark">O</span>
+    <div class="brand">OSCAL&nbsp;Catalog&nbsp;Explorer<small>NIST open security controls · interactive</small></div>
+    <nav>
+      <a href="#catalogs">Catalogs</a>
+      <a href="CATALOGS.md">Source links</a>
+      <a href="https://github.com/usnistgov/oscal-content" target="_blank" rel="noopener">OSCAL&nbsp;↗</a>
+    </nav>
+  </div>
+  <div class="inner">
+    <h1>Every NIST control catalog, <span class="hl">parsed and explorable</span>.</h1>
+    <p class="lead">The authoritative NIST OSCAL catalogs, frameworks and baselines — SP&nbsp;800-53, 800-171, 800-172, the SSDF, CSF&nbsp;2.0 and the AI&nbsp;RMF — each one opened in a fast, searchable control explorer with statements, assessment objectives, ODPs and references.</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-cat">14</div><div class="l">Catalogs &amp; baselines</div></div>
+      <div class="stat"><div class="n" id="s-ctl">—</div><div class="l">Controls indexed</div></div>
+      <div class="stat"><div class="n" id="s-fam">7</div><div class="l">Standards covered</div></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="explorer.html?src=catalogs/NIST_SP-800-53_rev5_catalog.json&name=SP%20800-53%20Rev%205">Open SP 800-53 Rev 5 →</a>
+      <a class="btn ghost" href="#catalogs">Browse all catalogs</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar" id="catalogs">
+    <input id="filter" placeholder="Filter catalogs… e.g. 171, privacy, framework">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="groups"></div>
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="note"><strong>About.</strong> This is an unofficial, open viewer built on the public-domain OSCAL content published by NIST in the
+      <a href="https://github.com/usnistgov/oscal-content" target="_blank" rel="noopener">usnistgov/oscal-content</a> repository.
+      Control text is reproduced from NIST sources; where this viewer and the official NIST publications differ, the
+      <a href="https://csrc.nist.gov/" target="_blank" rel="noopener">official NIST publications</a> govern.</div>
+    <div>Theme inspired by FedRAMP 20×.<br>Source links: <a href="CATALOGS.md">CATALOGS.md</a></div>
+  </div>
+</footer>
+
+<script>
+const MANIFEST=/*__MANIFEST__*/[{"file":"NIST_SP-800-53_rev5_catalog.json","code":"SP 800-53 Rev 5","cat":"Security & Privacy Controls","blurb":"The flagship catalog — 1,000+ controls with the full SP 800-53A assessment layer (objectives, methods, ODPs).","group":"SP 800-53 — Security & Privacy Controls","pub":"https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json","title":"Electronic (OSCAL) Version of NIST SP 800-53 Rev 5.2.0 Controls and SP 800-53A Rev 5.2.0 Assessment Procedures","version":"5.2.0","oscal":"1.2.3","modified":"2026-10-22","groups":20,"controls":1196,"withdrawn":182},{"file":"NIST_SP-800-53_rev4_catalog.json","code":"SP 800-53 Rev 4","cat":"Security & Privacy Controls","blurb":"The previous revision of the control catalog, retained for legacy authorizations.","group":"SP 800-53 — Security & Privacy Controls","pub":"https://csrc.nist.gov/pubs/sp/800/53/r4/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_catalog.json","title":"NIST Special Publication 800-53 Revision 4: Security and Privacy Controls for Federal Information Systems and Organizations","version":"2015-01-22","oscal":"1.0.0","modified":"2026-10-22","groups":18,"controls":922,"withdrawn":0},{"file":"NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json","code":"800-53B Rev 5 · LOW","cat":"Baseline","blurb":"Resolved LOW-impact baseline from SP 800-53B.","group":"SP 800-53 Rev 5 Baselines (SP 800-53B)","pub":"https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json","title":"Electronic (OSCAL) Version of NIST Special Publication 800-53 Revision 5.2.0 LOW IMPACT BASELINE","version":"5.2.0","oscal":"1.2.3","modified":"2026-10-22","groups":18,"controls":149,"withdrawn":0},{"file":"NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json","code":"800-53B Rev 5 · MODERATE","cat":"Baseline","blurb":"Resolved MODERATE-impact baseline from SP 800-53B.","group":"SP 800-53 Rev 5 Baselines (SP 800-53B)","pub":"https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json","title":"Electronic (OSCAL) Version of NIST Special Publication 800-53 Revision 5.2.0 MODERATE IMPACT BASELINE","version":"5.2.0","oscal":"1.2.3","modified":"2026-10-22","groups":18,"controls":287,"withdrawn":0},{"file":"NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json","code":"800-53B Rev 5 · HIGH","cat":"Baseline","blurb":"Resolved HIGH-impact baseline from SP 800-53B.","group":"SP 800-53 Rev 5 Baselines (SP 800-53B)","pub":"https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json","title":"Electronic (OSCAL) Version of NIST Special Publication 800-53 Revision 5.1.1 HIGH IMPACT BASELINE","version":"5.2.0","oscal":"1.2.3","modified":"2026-10-22","groups":18,"controls":370,"withdrawn":0},{"file":"NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json","code":"800-53B Rev 5 · PRIVACY","cat":"Baseline","blurb":"Resolved privacy control baseline from SP 800-53B.","group":"SP 800-53 Rev 5 Baselines (SP 800-53B)","pub":"https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json","title":"Electronic (OSCAL) Version of NIST Special Publication 800-53 Revision 5.2.0 PRIVACY BASELINE","version":"5.2.0","oscal":"1.2.3","modified":"2026-10-22","groups":16,"controls":96,"withdrawn":0},{"file":"NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json","code":"800-53 Rev 4 · LOW","cat":"Baseline","blurb":"Resolved LOW-impact baseline (Rev 4).","group":"SP 800-53 Rev 4 Baselines","pub":"https://csrc.nist.gov/pubs/sp/800/53/r4/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json","title":"NIST Special Publication 800-53 Revision 4 LOW IMPACT BASELINE","version":"2015-01-22","oscal":"1.0.0","modified":"2026-10-22","groups":17,"controls":124,"withdrawn":0},{"file":"NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json","code":"800-53 Rev 4 · MODERATE","cat":"Baseline","blurb":"Resolved MODERATE-impact baseline (Rev 4).","group":"SP 800-53 Rev 4 Baselines","pub":"https://csrc.nist.gov/pubs/sp/800/53/r4/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json","title":"NIST Special Publication 800-53 Revision 4 MODERATE IMPACT BASELINE","version":"2015-01-22","oscal":"1.0.0","modified":"2026-10-22","groups":17,"controls":261,"withdrawn":0},{"file":"NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json","code":"800-53 Rev 4 · HIGH","cat":"Baseline","blurb":"Resolved HIGH-impact baseline (Rev 4).","group":"SP 800-53 Rev 4 Baselines","pub":"https://csrc.nist.gov/pubs/sp/800/53/r4/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json","title":"NIST Special Publication 800-53 Revision 4 HIGH IMPACT BASELINE","version":"2015-01-22","oscal":"1.0.0","modified":"2026-10-22","groups":17,"controls":343,"withdrawn":0},{"file":"NIST_SP800-171_rev3_catalog.json","code":"SP 800-171 Rev 3","cat":"CUI","blurb":"Protecting Controlled Unclassified Information in nonfederal systems, with assessment objectives.","group":"CUI, Supply Chain & Secure Development","pub":"https://csrc.nist.gov/pubs/sp/800/171/r3/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json","title":"Electronic (OSCAL) Version of Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations","version":"1.1.0","oscal":"v1.2.3","modified":"2026-10-22","groups":17,"controls":130,"withdrawn":33},{"file":"NIST_SP800-172_rev3_catalog.json","code":"SP 800-172","cat":"Enhanced CUI","blurb":"Enhanced security requirements for protecting CUI against advanced persistent threats.","group":"CUI, Supply Chain & Secure Development","pub":"https://csrc.nist.gov/pubs/sp/800/172/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json","title":"Electronic (OSCAL) Version of Enhanced Security Requirements for Protecting Controlled Unclassified Information v3.0.0","version":"1.0.1","oscal":"v1.2.3","modified":"2026-10-22","groups":17,"controls":115,"withdrawn":12},{"file":"NIST_SP800-218_ver1_catalog.json","code":"SP 800-218 (SSDF)","cat":"Secure Development","blurb":"The Secure Software Development Framework (SSDF) v1.1 practices and tasks.","group":"CUI, Supply Chain & Secure Development","pub":"https://csrc.nist.gov/pubs/sp/800/218/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json","title":"Electronic (OSCAL) Version of Secure Software Development Framework (SSDF): Recommendations for Mitigating the Risk of Software Vulnerabilities","version":"1.0.0","oscal":"v1.2.3","modified":"2026-10-22","groups":4,"controls":61,"withdrawn":0},{"file":"NIST_CSF_v2.0_catalog.json","code":"CSF 2.0","cat":"Framework","blurb":"The NIST Cybersecurity Framework 2.0 — Functions, Categories and Subcategories.","group":"Frameworks","pub":"https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json","title":"Electronic Version of NIST Cybersecurity Framework 2.0","version":"1.2.1","oscal":"v1.2.3","modified":"2026-10-22","groups":6,"controls":219,"withdrawn":91},{"file":"NIST_AI-RMF_v1_catalog.json","code":"AI RMF 1.0","cat":"Framework","blurb":"The Artificial Intelligence Risk Management Framework — Govern, Map, Measure, Manage.","group":"Frameworks","pub":"https://www.nist.gov/itl/ai-risk-management-framework","src":"https://github.com/usnistgov/oscal-content/blob/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json","raw":"https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json","title":"Artificial Intelligence Risk Management Framework (AI RMF 1.0)","version":"1.0.0","oscal":"v1.2.3","modified":"2026-10-22","groups":4,"controls":91,"withdrawn":0}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ORDER=["SP 800-53 — Security & Privacy Controls","SP 800-53 Rev 5 Baselines (SP 800-53B)","SP 800-53 Rev 4 Baselines","CUI, Supply Chain & Secure Development","Frameworks"];
+
+function card(m){
+  const flag=/Rev 5 catalog|rev5_catalog/.test(m.file)?' flag':'';
+  const url="explorer.html?src=catalogs/"+encodeURIComponent(m.file)+"&name="+encodeURIComponent(m.code);
+  const ver=/^\d{4}-\d\d-\d\d$/.test(m.version)?("ed. "+m.version.slice(0,4)):("v"+m.version);
+  return '<article class="card'+flag+'" data-txt="'+esc((m.code+" "+m.title+" "+m.cat+" "+m.blurb).toLowerCase())+'" data-cat="'+esc(m.cat)+'">'+
+    '<span class="tag">'+esc(m.cat)+'</span>'+
+    '<h3>'+esc(m.code)+'</h3>'+
+    '<div class="vt">'+esc(ver)+(m.oscal?' · OSCAL '+esc(m.oscal):'')+'</div>'+
+    '<p class="blurb">'+esc(m.blurb)+'</p>'+
+    '<div class="meta">'+
+      '<div><b>'+m.controls.toLocaleString()+'</b><span class="ml">Controls</span></div>'+
+      '<div><b>'+m.groups+'</b><span class="ml">Groups</span></div>'+
+      (m.withdrawn?'<div><b>'+m.withdrawn+'</b><span class="ml">Withdrawn</span></div>':'')+
+    '</div>'+
+    '<div class="actions">'+
+      '<a class="open" href="'+url+'">Open explorer →</a>'+
+      '<a class="mini" href="'+esc(m.pub)+'" target="_blank" rel="noopener" title="Official NIST publication">Official ↗</a>'+
+      '<a class="mini" href="'+esc(m.src)+'" target="_blank" rel="noopener" title="OSCAL source file on GitHub">JSON ↗</a>'+
+    '</div></article>';
+}
+
+function render(filterText,catFilter){
+  const groupsEl=$("#groups");groupsEl.innerHTML="";
+  const groups={};MANIFEST.forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m);});
+  const order=ORDER.filter(g=>groups[g]).concat(Object.keys(groups).filter(g=>!ORDER.includes(g)));
+  let shown=0;
+  order.forEach(g=>{
+    const items=groups[g].filter(m=>{
+      const okText=!filterText||(m.code+" "+m.title+" "+m.cat+" "+m.blurb).toLowerCase().includes(filterText);
+      const okCat=!catFilter||m.cat===catFilter;
+      return okText&&okCat;
+    });
+    if(!items.length)return;
+    shown+=items.length;
+    const sec=document.createElement("section");sec.className="group";
+    sec.innerHTML='<h2>'+esc(g)+'</h2><div class="grid">'+items.map(card).join("")+'</div>';
+    groupsEl.appendChild(sec);
+  });
+  if(!shown)groupsEl.innerHTML='<p style="color:var(--muted);padding:40px 0">No catalogs match that filter.</p>';
+}
+
+(function init(){
+  const totalCtl=MANIFEST.reduce((a,m)=>a+m.controls,0);
+  $("#s-cat").textContent=MANIFEST.length;
+  $("#s-ctl").textContent=totalCtl.toLocaleString();
+  // category chips
+  const cats=[...new Set(MANIFEST.map(m=>m.cat))];
+  let active="";
+  const chips=$("#chips");
+  const mk=(label,val)=>{const b=document.createElement("button");b.className="fchip"+(val===active?" on":"");b.textContent=label;
+    b.onclick=()=>{active=val;[...chips.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");render($("#filter").value.trim().toLowerCase(),active);};return b;};
+  chips.appendChild(mk("All",""));cats.forEach(c=>chips.appendChild(mk(c,c)));
+  $("#filter").addEventListener("input",e=>render(e.target.value.trim().toLowerCase(),active));
+  render("","");
+})();
+</script>
+</body>
+</html>
