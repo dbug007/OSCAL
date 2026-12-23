@@ -1,10 +1,10 @@
-# NIST OSCAL Catalogs — Source Links
+# NIST OSCAL Catalogs - Source Links
 
 All control content on this site is the public-domain OSCAL data published by NIST in the [`usnistgov/oscal-content`](https://github.com/usnistgov/oscal-content) repository. The table below lists every catalog bundled in [`catalogs/`](catalogs/), with a link to the **interactive explorer**, the **official NIST publication**, and the **canonical OSCAL source file**.
 
-> Where this viewer and the official NIST publications differ, the NIST publications govern. Generated 2026-12-23.
+> Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/). For research and educational purposes only; unofficial and not affiliated with NIST or FedRAMP. Where this viewer and the official NIST publications differ, the NIST publications govern. Generated 2026-12-23.
 
-## SP 800-53 — Security & Privacy Controls
+## SP 800-53 - Security & Privacy Controls
 
 | Catalog | Version | Controls | Explorer | Official publication | OSCAL source (JSON) |
 |---|---|---:|---|---|---|
@@ -47,24 +47,24 @@ All control content on this site is the public-domain OSCAL data published by NI
 
 Every file is also available in this repo under [`catalogs/`](catalogs/) and can be fetched directly from NIST:
 
-- **SP 800-53 Rev 5** — [`NIST_SP-800-53_rev5_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json)
-- **SP 800-53 Rev 4** — [`NIST_SP-800-53_rev4_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_catalog.json)
-- **800-53B Rev 5 · LOW** — [`NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json)
-- **800-53B Rev 5 · MODERATE** — [`NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json)
-- **800-53B Rev 5 · HIGH** — [`NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json)
-- **800-53B Rev 5 · PRIVACY** — [`NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json)
-- **800-53 Rev 4 · LOW** — [`NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json)
-- **800-53 Rev 4 · MODERATE** — [`NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json)
-- **800-53 Rev 4 · HIGH** — [`NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json)
-- **SP 800-171 Rev 3** — [`NIST_SP800-171_rev3_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json)
-- **SP 800-172** — [`NIST_SP800-172_rev3_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json)
-- **SP 800-218 (SSDF)** — [`NIST_SP800-218_ver1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json)
-- **CSF 2.0** — [`NIST_CSF_v2.0_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json)
-- **AI RMF 1.0** — [`NIST_AI-RMF_v1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json)
+- **SP 800-53 Rev 5** - [`NIST_SP-800-53_rev5_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json)
+- **SP 800-53 Rev 4** - [`NIST_SP-800-53_rev4_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_catalog.json)
+- **800-53B Rev 5 · LOW** - [`NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline-resolved-profile_catalog.json)
+- **800-53B Rev 5 · MODERATE** - [`NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline-resolved-profile_catalog.json)
+- **800-53B Rev 5 · HIGH** - [`NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline-resolved-profile_catalog.json)
+- **800-53B Rev 5 · PRIVACY** - [`NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline-resolved-profile_catalog.json)
+- **800-53 Rev 4 · LOW** - [`NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_LOW-baseline-resolved-profile_catalog.json)
+- **800-53 Rev 4 · MODERATE** - [`NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_MODERATE-baseline-resolved-profile_catalog.json)
+- **800-53 Rev 4 · HIGH** - [`NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev4/json/NIST_SP-800-53_rev4_HIGH-baseline-resolved-profile_catalog.json)
+- **SP 800-171 Rev 3** - [`NIST_SP800-171_rev3_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json)
+- **SP 800-172** - [`NIST_SP800-172_rev3_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json)
+- **SP 800-218 (SSDF)** - [`NIST_SP800-218_ver1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json)
+- **CSF 2.0** - [`NIST_CSF_v2.0_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json)
+- **AI RMF 1.0** - [`NIST_AI-RMF_v1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json)
 
 ## Baseline profiles (selection-only)
 
-The SP 800-53 baselines above are the **resolved** catalogs (full control text). NIST also publishes the underlying **profiles** (which import and select controls rather than restate them). Browse all formats — XML, JSON, YAML, and the `*_profile.json` selection files — in the source repository:
+The SP 800-53 baselines above are the **resolved** catalogs (full control text). NIST also publishes the underlying **profiles** (which import and select controls rather than restate them). Browse all formats - XML, JSON, YAML, and the `*_profile.json` selection files - in the source repository:
 
 - SP 800-53 Rev 5: <https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5/json>
 - SP 800-53 Rev 4: <https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev4/json>

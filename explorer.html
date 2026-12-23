@@ -32,20 +32,24 @@
        background:linear-gradient(100deg,var(--deep) 0%,var(--egg) 55%,var(--lpurple) 140%);
        color:#fff;border-bottom:3px solid var(--orange)}
   #top .home{display:flex;align-items:center;gap:9px;white-space:nowrap}
-  #top .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+  #top .mark{width:26px;height:26px;border-radius:3.5px;background:linear-gradient(135deg,var(--orange),var(--yellow));
              display:flex;align-items:center;justify-content:center;font-weight:700;color:#2a1024;font-size:14px;flex:none}
   #top h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.2px}
   #top h1 .sub{font-weight:400;color:#e3d2e4;font-size:12px;margin-left:6px}
-  #top .ver{font-size:11px;color:#e0c6a9;background:rgba(0,0,0,.18);padding:2px 8px;border-radius:20px}
-  #gsearch{flex:1;max-width:460px;padding:7px 12px;border-radius:7px;
+  #top .ver{font-size:11px;color:#e0c6a9;background:rgba(0,0,0,.18);padding:2px 8px;border-radius:10px}
+  #gsearch{flex:1;max-width:460px;padding:7px 12px;border-radius:3.5px;
            border:1px solid #6a4a63;background:rgba(255,255,255,.12);color:#fff;font-size:13px}
   #gsearch::placeholder{color:#d9c4d8}
   #gsearch:focus{outline:none;border-color:var(--yellow);background:rgba(255,255,255,.18)}
   #legend{display:flex;gap:12px;font-size:11px;color:#eadff0;flex-wrap:wrap}
   #legend span{display:inline-flex;align-items:center;gap:5px}
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-  #top a.back{color:#f3e3d7;font-size:12px;border:1px solid #7a5872;padding:4px 10px;border-radius:7px;white-space:nowrap}
+  #top a.back{color:#f3e3d7;font-size:12px;border:1px solid #7a5872;padding:4px 10px;border-radius:3.5px;white-space:nowrap}
   #top a.back:hover{background:rgba(255,255,255,.12);text-decoration:none;border-color:var(--yellow)}
+  #top a.cred{color:#f3e3d7;font-size:12px;white-space:nowrap;border-bottom:1px solid transparent;transition:border-color .18s ease,color .18s ease}
+  #top a.cred:hover{color:#fff;border-bottom-color:var(--yellow);text-decoration:none}
+  #top a.cred b{color:#fff;font-weight:700}
+  #sidehead .research{font-size:10px;line-height:1.45;color:#9a8aa3;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
 
   #wrap{display:flex;height:calc(100vh - 52px)}
   #side{width:350px;min-width:260px;max-width:560px;overflow:auto;background:var(--panel);
@@ -57,7 +61,7 @@
   #main{flex:1;overflow:auto;padding:0 30px 140px}
 
   /* ===== tree ===== */
-  .row{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;border-radius:6px;
+  .row{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;border-radius:3px;
        white-space:nowrap;overflow:hidden}
   .row:hover{background:#f6eff4}
   .row.sel{background:#efe2ec;box-shadow:inset 3px 0 0 var(--orange)}
@@ -74,11 +78,11 @@
   /* ===== main ===== */
   .crumb{position:sticky;top:0;background:var(--bg);padding:14px 0 6px;font-size:12px;color:var(--muted);z-index:10}
   .crumb a{color:var(--lpurple)}
-  .hdr{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;padding:16px 20px;margin-top:4px;box-shadow:0 1px 2px rgba(73,28,61,.05)}
+  .hdr{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:6px;padding:16px 20px;margin-top:4px;box-shadow:0 1px 2px rgba(73,28,61,.05)}
   .hdr h2{margin:0 0 4px;font-size:22px;color:var(--deep);font-weight:700}
   .hdr .idline{font-family:"Source Code Pro",Consolas,monospace;color:var(--muted);font-size:13px}
   .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .badge{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--chip);color:#54475c;border:1px solid var(--line);font-weight:600}
+  .badge{font-size:11px;padding:3px 10px;border-radius:10px;background:var(--chip);color:#54475c;border:1px solid var(--line);font-weight:600}
   .badge.wd{background:#fbe8eb;color:var(--wd);border-color:#f0c6ce}
   .badge.assure{background:#fbf4e5;color:#8a5e10;border-color:#eddcb4}
   .badge.enh{background:#f4ecf3;color:var(--lpurple);border-color:#e2d2e0}
@@ -86,10 +90,10 @@
 
   nav.secnav{position:sticky;top:0;z-index:12;display:flex;gap:6px;flex-wrap:wrap;padding:11px 0;
              background:var(--bg);margin-top:8px;border-bottom:1px solid var(--line)}
-  nav.secnav a{font-size:12px;padding:5px 11px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600}
+  nav.secnav a{font-size:12px;padding:5px 11px;border-radius:3.5px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600}
   nav.secnav a:hover{border-color:var(--orange);color:var(--orange);text-decoration:none}
 
-  section.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:16px;box-shadow:0 1px 2px rgba(73,28,61,.04)}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin-top:16px;box-shadow:0 1px 2px rgba(73,28,61,.04)}
   section.card>h3{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--lpurple);font-weight:700;
                   display:flex;align-items:center;gap:8px}
   section.card>h3 .cnt{font-weight:400;color:#b4a7bd;text-transform:none;letter-spacing:0}
@@ -102,40 +106,40 @@
   .nlab{font-family:"Source Code Pro",Consolas,monospace;color:#9a8aa3;flex:none;min-width:30px;font-size:12px;padding-top:2px}
   .ntext{flex:1}
   .a53{font-family:"Source Code Pro",Consolas,monospace;font-size:11px;color:var(--obj);background:var(--obj-bg);
-       padding:0 5px;border-radius:4px;border:1px solid #e2d2e0;margin-right:6px;white-space:nowrap}
+       padding:0 5px;border-radius:2px;border:1px solid #e2d2e0;margin-right:6px;white-space:nowrap}
 
   /* chips / links */
   .pchip{cursor:pointer;background:var(--param-bg);color:var(--param);border:1px solid #f1cdbd;
-         border-radius:5px;padding:0 6px;font-size:13px;white-space:normal;font-weight:600}
+         border-radius:2.5px;padding:0 6px;font-size:13px;white-space:normal;font-weight:600}
   .pchip:hover{background:#fbe2d6;text-decoration:none}
   .pchip .code{font-family:"Source Code Pro",monospace;font-size:10px;opacity:.75;margin-right:3px}
   .xref{cursor:pointer;display:inline-block;font-family:"Source Code Pro",Consolas,monospace;font-size:12px;
-        color:var(--rel);background:var(--rel-bg);border:1px solid #ecdcb9;border-radius:6px;padding:1px 8px;margin:2px 5px 2px 0;font-weight:600}
+        color:var(--rel);background:var(--rel-bg);border:1px solid #ecdcb9;border-radius:3px;padding:1px 8px;margin:2px 5px 2px 0;font-weight:600}
   .xref:hover{background:#f6e9cb;text-decoration:none}
   .xref.req{color:var(--orange);background:var(--param-bg);border-color:#f1cdbd}
   .xref.wdlink{color:var(--wd);background:#fbe8eb;border-color:#f0c6ce}
-  .refchip{display:block;font-size:13px;background:var(--ref-bg);border:1px solid #e2d6e6;border-left:3px solid var(--egg);border-radius:7px;
+  .refchip{display:block;font-size:13px;background:var(--ref-bg);border:1px solid #e2d6e6;border-left:3px solid var(--egg);border-radius:3.5px;
            padding:8px 12px;margin:7px 0;color:#3f2a44}
   .refchip .rt{font-weight:700;color:var(--egg)}
   .refchip .rc{color:#5c4e63;font-size:12px;margin-top:2px}
   .refchip a{color:var(--lpurple);font-size:12px;word-break:break-all}
 
   /* ODP cards */
-  .odp{border:1px solid var(--line);border-left:3px solid var(--param);border-radius:9px;padding:11px 13px;margin:9px 0;background:#fffdfb;scroll-margin-top:70px}
+  .odp{border:1px solid var(--line);border-left:3px solid var(--param);border-radius:4.5px;padding:11px 13px;margin:9px 0;background:#fffdfb;scroll-margin-top:70px}
   .odp.prm{border-left-color:#9a8aa3;background:#fafafc}
   .odp .otop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .odp .otag{font-family:"Source Code Pro",Consolas,monospace;font-size:12px;font-weight:700;color:var(--param)}
   .odp.prm .otag{color:#54475c}
-  .odp .kind{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--param);border-radius:4px;padding:1px 7px;font-weight:700}
+  .odp .kind{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--param);border-radius:2px;padding:1px 7px;font-weight:700}
   .odp.prm .kind{background:#9a8aa3}
   .odp .odesc{color:var(--ink);margin-top:5px}
   .odp .sel{margin-top:7px}
-  .odp .choice{display:inline-block;background:#fff;border:1px solid #ecd6ca;border-radius:5px;padding:1px 9px;margin:3px 6px 0 0;font-size:13px}
+  .odp .choice{display:inline-block;background:#fff;border:1px solid #ecd6ca;border-radius:2.5px;padding:1px 9px;margin:3px 6px 0 0;font-size:13px}
   .odp .guide{margin-top:6px;color:var(--muted);font-size:13px}
 
   /* assessment methods */
   .methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-  .method{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fff}
+  .method{border:1px solid var(--line);border-radius:4.5px;padding:11px 13px;background:#fff}
   .method .mh{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
   .method.EXAMINE{border-top:3px solid var(--lpurple)} .method.EXAMINE .mh{color:var(--lpurple)}
   .method.INTERVIEW{border-top:3px solid var(--orange)} .method.INTERVIEW .mh{color:var(--orange)}
@@ -148,21 +152,20 @@
 
   /* overview */
   .ov{padding-top:18px}
-  .ovh{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;padding:18px 22px}
+  .ovh{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:6px;padding:18px 22px}
   .ovh h2{margin:0 0 6px;color:var(--deep);font-size:22px}
   .famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;margin-top:16px}
-  .famcard{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px;cursor:pointer;transition:.12s;box-shadow:0 1px 2px rgba(73,28,61,.04)}
+  .famcard{background:var(--panel);border:1px solid var(--line);border-radius:5.5px;padding:14px 16px;cursor:pointer;transition:.12s;box-shadow:0 1px 2px rgba(73,28,61,.04)}
   .famcard:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 6px 18px rgba(73,28,61,.09)}
   .famcard .fid{font-family:"Source Code Pro",monospace;font-size:11px;color:var(--orange);font-weight:700;text-transform:uppercase}
   .famcard .ft{font-weight:700;color:var(--deep);margin:4px 0 2px;font-size:15px}
   .famcard .fc{font-size:12px;color:var(--muted)}
 
   #loading{display:flex;align-items:center;justify-content:center;height:60vh;flex-direction:column;gap:14px;color:var(--muted)}
-  .spin{width:34px;height:34px;border:3px solid #e6dcec;border-top-color:var(--orange);border-radius:50%;animation:sp 1s linear infinite}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .err{max-width:620px;margin:60px auto;background:#fff;border:1px solid #f0c6ce;border-left:5px solid var(--wd);border-radius:12px;padding:20px 24px}
+  .loadbar{width:170px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--orange),var(--yellow))}
+  .err{max-width:620px;margin:60px auto;background:#fff;border:1px solid #f0c6ce;border-left:5px solid var(--wd);border-radius:6px;padding:20px 24px}
   .err h3{color:var(--wd);margin:0 0 8px}
-  mark{background:var(--yellow);color:#2a1024;border-radius:3px;padding:0 1px}
+  mark{background:var(--yellow);color:#2a1024;border-radius:1.5px;padding:0 1px}
 </style>
 </head>
 <body>
@@ -180,13 +183,14 @@
     <span><i class="dot" style="background:#46254D"></i>reference</span>
   </div>
   <a class="back" href="index.html">← All standards</a>
+  <a class="cred" href="https://www.linkedin.com/in/deepakkpoddar/" target="_blank" rel="noopener">Created by <b>Deepak</b></a>
 </div>
 <div id="wrap">
   <div id="side">
-    <div id="sidehead"><div class="stdname" id="sideStd">Loading…</div><div class="mini" id="sideMini"></div></div>
+    <div id="sidehead"><div class="stdname" id="sideStd">Loading…</div><div class="mini" id="sideMini"></div><div class="research">For research &amp; educational use only. Unofficial; not affiliated with NIST or FedRAMP.</div></div>
     <div id="tree"></div>
   </div>
-  <div id="main"><div id="loading"><div class="spin"></div><div>Parsing OSCAL catalog…</div></div></div>
+  <div id="main"><div id="loading"><div class="loadbar"></div><div>Parsing OSCAL catalog…</div></div></div>
 </div>
 
 <script>
@@ -241,7 +245,7 @@ function resolveInline(prose){
     const p=PARAMS[id];
     if(!p) return '<span class="pchip">[ '+esc(id)+' ]</span>';
     const code=paramCode(p); const txt=paramText(p);
-    return '<a class="pchip" href="#odp-'+esc(id)+'" title="'+esc(code+' — '+stripTags(txt))+'">'+
+    return '<a class="pchip" href="#odp-'+esc(id)+'" title="'+esc(code+' - '+stripTags(txt))+'">'+
            (code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</a>';
   });
 }
@@ -400,7 +404,7 @@ function renderMethods(c){
     const kind=(propVal(m,"method")||"").toUpperCase();
     const objs=(m.parts||[]).filter(p=>p.name==="assessment-objects").map(p=>p.prose).filter(Boolean).join("\n\n");
     h+='<div class="method '+esc(kind)+'"><div class="mh">'+esc(kind||"METHOD")+'</div>'+
-       '<div class="mo">'+esc(objs||"—")+'</div></div>';
+       '<div class="mo">'+esc(objs||" - ")+'</div></div>';
   });
   return h+'</div>';
 }
@@ -465,7 +469,7 @@ function renderReferences(c){
 function renderWithdrawn(c){
   const links=(c.links||[]).filter(l=>l.rel==="incorporated-into"||l.rel==="incorporated_into"||l.rel==="moved-to"||l.rel==="moved_to"||l.rel==="addressed_by");
   if(!links.length) return '';
-  return '<p class="muted">Withdrawn — see:</p>'+links.map(l=>{
+  return '<p class="muted">Withdrawn - see:</p>'+links.map(l=>{
     const id=(l.href||"").replace(/^#/,""); const t=CTRL[id];
     return '<a class="xref wdlink" onclick="selectControl(\''+esc(id)+'\')">'+esc(t?ctrlLabel(t):id)+'</a>';
   }).join('');
@@ -538,7 +542,8 @@ function showOverview(){
   });
   let total=FLAT.length;
   $('#main').innerHTML='<div class="ov"><div class="ovh"><h2>'+esc(META.title)+'</h2>'+
-    '<div class="muted">Version '+esc(META.version)+(META.oscal?' · OSCAL '+esc(META.oscal):'')+' · '+total+' controls across '+FAMS.length+' groups</div></div>'+
+    '<div class="muted">Version '+esc(META.version)+(META.oscal?' · OSCAL '+esc(META.oscal):'')+' · '+total+' controls across '+FAMS.length+' groups</div>'+
+    '<div class="muted" style="margin-top:9px;font-size:13px">Provided for research and educational purposes only. All control text is public-domain NIST OSCAL data; where it differs from the official NIST publications, the NIST publications govern. Created by <a href="https://www.linkedin.com/in/deepakkpoddar/" target="_blank" rel="noopener">Deepak</a>.</div></div>'+
     '<div class="famgrid">'+cards+'</div></div>';
   $('#main').scrollTop=0;
 }
@@ -595,12 +600,12 @@ async function boot(){
     CAT=json.catalog||json;
     buildIndex(CAT);
   }catch(e){
-    fail('Could not load catalog',esc(e.message)+'<br><br>If you opened this file directly from disk, the browser blocks local fetch — use the GitHub Pages / hosted version, or run a local web server.');
+    fail('Could not load catalog',esc(e.message)+'<br><br>If you opened this file directly from disk, the browser blocks local fetch - use the GitHub Pages / hosted version, or run a local web server.');
     return;
   }
-  const short=stdName||META.title.split(/[:–]/)[0];
+  const short=stdName||META.title.split(/[: - ]/)[0];
   $('#stdSub').textContent='· '+short;
-  document.title=short+' — OSCAL Explorer';
+  document.title=short+' - OSCAL Explorer';
   $('#verLabel').textContent=META.version?('v'+META.version):'';
   $('#sideStd').textContent=short;
   $('#sideMini').textContent=(META.title.length>short.length?META.title:'')+' · '+FLAT.length+' controls';
@@ -614,7 +619,7 @@ async function boot(){
   if(want&&CTRL[want]) selectControl(want);
 }
 function fail(h,m){$('#main').innerHTML='<div class="err"><h3>'+h+'</h3><p>'+m+'</p></div>';
-  $('#sideStd').textContent='—';}
+  $('#sideStd').textContent=' - ';}
 window.toggleRow=toggleRow;window.rowClick=rowClick;window.selectControl=selectControl;
 window.showOverview=showOverview;window.selectFamily=selectFamily;
 boot();
