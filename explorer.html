@@ -12,6 +12,7 @@
   :root{
     --deep:#271c49; --egg:#252d4d; --lpurple:#3b2b78; --orange:#0e7a73; --yellow:#2a9cd9;
     --bg:#f5f5fa; --panel:#ffffff; --ink:#111821; --muted:#6c6076; --line:#e6e1ec;
+    --hi:#e5484d; --hi-src:#c01722;
     --accent:#3b2b78;
     --param:#0e7a73; --param-bg:#eafcfd;
     --obj:#3b2b78; --obj-bg:#edecf4;
@@ -67,7 +68,7 @@
   .row{display:flex;align-items:center;gap:6px;padding:3px 8px;cursor:pointer;border-radius:3px;
        white-space:nowrap;overflow:hidden}
   .row:hover{background:#f1eff6}
-  .row.sel{background:#e5e2ef;box-shadow:inset 3px 0 0 var(--orange)}
+  .row.sel{background:#fdecec;box-shadow:inset 3px 0 0 var(--hi)}
   .row .tw{width:14px;color:var(--muted);flex:none;text-align:center;font-size:10px}
   .row .lab{font-family:"Source Code Pro",Consolas,monospace;font-size:12px;color:var(--lpurple);flex:none;font-weight:600}
   .grow>.row .lab,.grow>.row .nm{color:var(--deep)}
@@ -175,10 +176,10 @@
 
   /* ===== relation highlight (smooth transitions only) ===== */
   .node>.lrow,.odp,.method,.pchip{transition:background-color .25s ease,box-shadow .2s ease}
-  .node.rel-hi>.lrow,.odp.rel-hi,.method.rel-hi{background:#e6f4ff;box-shadow:inset 0 0 0 2px var(--yellow)}
-  .node.rel-src>.lrow,.odp.rel-src,.method.rel-src{background:#dbfafd;box-shadow:inset 0 0 0 2px var(--orange)}
-  .pchip.rel-hi,.pchip.rel-src{box-shadow:0 0 0 2px var(--orange)}
-  .node.flash>.lrow,.odp.flash,.method.flash{background:#bdecff}
+  .node.rel-hi>.lrow,.odp.rel-hi,.method.rel-hi{background:#fff1f1;box-shadow:inset 0 0 0 2px var(--hi)}
+  .node.rel-src>.lrow,.odp.rel-src,.method.rel-src{background:#ffe3e3;box-shadow:inset 0 0 0 2px var(--hi-src)}
+  .pchip.rel-hi,.pchip.rel-src{box-shadow:0 0 0 2px var(--hi)}
+  .node.flash>.lrow,.odp.flash,.method.flash{background:#ffd4d4}
 
   /* ===== search results ===== */
   #results{padding-top:6px}
