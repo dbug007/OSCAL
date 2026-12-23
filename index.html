@@ -84,6 +84,16 @@
   footer a{color:var(--lpurple)}
   footer .note{max-width:60ch}
   .hidden{display:none}
+  /* cross-catalog control search */
+  #ctrlResults{margin-top:18px}
+  .cr-head{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px}
+  .cr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+  .cres{display:flex;align-items:baseline;gap:9px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:8px 12px;transition:border-color .14s ease,transform .14s ease,box-shadow .14s ease}
+  .cres:hover{border-color:var(--orange);transform:translateY(-1px);box-shadow:0 4px 12px rgba(73,28,61,.08);text-decoration:none}
+  .cres .cl{font-family:"Source Code Pro",monospace;font-weight:700;color:var(--deep);flex:none}
+  .cres .ctt{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .cres .ccat{font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
+  .cres mark{background:var(--yellow);padding:0 1px;border-radius:1.5px}
 </style>
 </head>
 <body>
@@ -115,9 +125,10 @@
 
 <main>
   <div class="toolbar" id="catalogs">
-    <input id="filter" placeholder="Filter catalogs… e.g. 171, privacy, framework">
+    <input id="filter" placeholder="Search everything — a catalog, or any control id / title across all 14 (e.g. ac-2, encryption, 171)">
     <div class="chips" id="chips"></div>
   </div>
+  <section id="ctrlResults" class="hidden"></section>
   <div id="groups"></div>
 </main>
 
@@ -177,6 +188,41 @@ function render(filterText,catFilter){
   if(!shown)groupsEl.innerHTML='<p style="color:var(--muted);padding:40px 0">No catalogs match that filter.</p>';
 }
 
+/* ---- cross-catalog control search (lazy index) ---- */
+let INDEX=null, INDEX_LOADING=false;
+async function ensureIndex(){
+  if(INDEX) return INDEX;
+  if(INDEX_LOADING) return null;
+  INDEX_LOADING=true;
+  try{ const r=await fetch("search-index.json"); INDEX=await r.json(); }
+  catch(e){ INDEX=[]; }
+  INDEX_LOADING=false; return INDEX;
+}
+function hlm(t,q){t=String(t);const i=t.toLowerCase().indexOf(q);if(i<0)return esc(t);
+  return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));}
+async function searchControls(raw){
+  const box=$("#ctrlResults");
+  const q=(raw||"").trim().toLowerCase();
+  if(q.length<2){box.className="hidden";box.innerHTML="";return;}
+  const idx=await ensureIndex();
+  if(!idx){box.className="";box.innerHTML='<div class="cr-head">Loading control index…</div>';return;}
+  if(($("#filter").value||"").trim().toLowerCase()!==q) return; // a newer keystroke won
+  const hits=[];
+  for(const r of idx){
+    const hay=(r.id+" "+r.l+" "+r.t).toLowerCase();
+    if(hay.includes(q)){ const strong=(r.id.toLowerCase().startsWith(q)||r.l.toLowerCase().startsWith(q))?0:1; hits.push([strong,r]); if(hits.length>600)break; }
+  }
+  hits.sort((a,b)=>a[0]-b[0]);
+  const show=hits.slice(0,60);
+  let h='<div class="cr-head">'+hits.length+' control'+(hits.length===1?'':'s')+' across catalogs match “'+esc(raw.trim())+'”'+(hits.length>60?' · showing first 60':'')+'</div><div class="cr-list">';
+  show.forEach(([,r])=>{
+    const url="explorer.html?src=catalogs/"+encodeURIComponent(r.f)+"&name="+encodeURIComponent(r.c)+"&c="+encodeURIComponent(r.id);
+    h+='<a class="cres" href="'+url+'"><span class="cl">'+hlm(r.l,q)+'</span><span class="ctt">'+hlm(r.t,q)+'</span><span class="ccat">'+esc(r.c)+'</span></a>';
+  });
+  h+='</div>';
+  box.className=""; box.innerHTML=h;
+}
+
 (function init(){
   const totalCtl=MANIFEST.reduce((a,m)=>a+m.controls,0);
   $("#s-cat").textContent=MANIFEST.length;
@@ -188,7 +234,7 @@ function render(filterText,catFilter){
   const mk=(label,val)=>{const b=document.createElement("button");b.className="fchip"+(val===active?" on":"");b.textContent=label;
     b.onclick=()=>{active=val;[...chips.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");render($("#filter").value.trim().toLowerCase(),active);};return b;};
   chips.appendChild(mk("All",""));cats.forEach(c=>chips.appendChild(mk(c,c)));
-  $("#filter").addEventListener("input",e=>render(e.target.value.trim().toLowerCase(),active));
+  $("#filter").addEventListener("input",e=>{const v=e.target.value.trim();render(v.toLowerCase(),active);searchControls(v);});
   render("","");
 })();
 </script>
