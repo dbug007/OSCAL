@@ -2,9 +2,9 @@
 
 A small, fast, **static** site that collects every NIST [OSCAL](https://pages.nist.gov/OSCAL/) control catalog, framework and baseline in one place and opens each one in an interactive **control explorer** - statements, assessment objectives, organization-defined parameters (ODPs), EXAMINE/INTERVIEW/TEST methods, related controls and references - all parsed live from the official OSCAL JSON.
 
-Styled after the **FedRAMP 20x** look (deep purple + orange/yellow, Source Sans Pro).
+A clean deep-indigo and teal interface (Source Sans Pro).
 
-![catalogs](https://img.shields.io/badge/catalogs-14-C84525) ![controls](https://img.shields.io/badge/controls-4%2C100%2B-491C3D) ![OSCAL](https://img.shields.io/badge/OSCAL-live%20parse-782B65)
+![catalogs](https://img.shields.io/badge/catalogs-14-25c8bf) ![controls](https://img.shields.io/badge/controls-4%2C100%2B-271c49) ![OSCAL](https://img.shields.io/badge/OSCAL-live%20parse-3b2b78)
 
 > **Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/).** Provided for **research and educational purposes only**. Unofficial; not affiliated with, endorsed by, or an official product of NIST or FedRAMP.
 
