@@ -390,15 +390,21 @@ function buildCorpus(cat){
 
 /* ---------- relationship map for one control ---------- */
 function buildRel(c){
-  const odpNodes={}, smt=new Set(), obj=new Set();
+  const odpNodes={}, smt=new Set(), obj=new Set(), objBySmt={};
   function reg(p,kind){ odpsIn(p.prose).forEach(o=>{(odpNodes[o]=odpNodes[o]||[]).push({domId:"pt-"+p.id,kind,oid:p.id,label:propVal(p,"label")||""});}); }
   (function rec(ps){(ps||[]).forEach(p=>{
     const item=(p.name==="item"||p.name==="statement"), ob=(p.name==="assessment-objective"||p.name==="objective");
     if(item&&p.id){smt.add(p.id); reg(p,"smt");}
-    if(ob&&p.id){obj.add(p.id); reg(p,"obj");}
+    if(ob&&p.id){obj.add(p.id); reg(p,"obj");
+      // reverse map: which statement part does this determination statement assess?
+      if(p.prose!=null&&p.prose!==""){
+        const sid=p.id.replace(/-\d+$/,"").replace("_obj","_smt");
+        (objBySmt[sid]=objBySmt[sid]||[]).push("pt-"+p.id);
+      }
+    }
     rec(p.parts);
   });})(c.parts);
-  return {odpNodes,smt,obj};
+  return {odpNodes,smt,obj,objBySmt};
 }
 
 /* ---------- sidebar tree ---------- */
@@ -478,15 +484,15 @@ function renderStatementTree(parts,rel){
       const prose=p.prose!=null?resolveInline(p.prose):"";
       const kids=(p.parts||[]).filter(x=>x.name==="item"||x.name==="statement");
       const odps=oid?odpsIn(p.prose):[];
-      const peerObj=oid?oid.replace("_smt","_obj"):"";
-      const hasPeer=peerObj&&rel.obj.has(peerObj);
+      const peerObjs=(oid&&rel.objBySmt[oid])?rel.objBySmt[oid]:[];
+      const hasPeer=peerObjs.length>0;
       h+='<li class="node"'+(oid?' id="pt-'+esc(oid)+'" data-oid="'+esc(oid)+'" data-kind="smt"':'')+
          (odps.length?' data-odps="'+esc(odps.join(','))+'"':'')+
-         (hasPeer?' data-peer="pt-'+esc(peerObj)+'"':'')+'>'+
+         (hasPeer?' data-peers="'+esc(peerObjs.join(','))+'"':'')+'>'+
          '<div class="lrow">'+
          '<span class="nlab">'+esc(lab)+'</span>'+
          '<span class="ntext">'+prose+idtag(oid)+
-           (hasPeer?'<span class="peer toobj" data-target="pt-'+esc(peerObj)+'" title="Jump to matching assessment objective">→ obj</span>':'')+
+           (hasPeer?'<span class="peer toobj" data-target="'+esc(peerObjs[0])+'" title="Assessed by '+peerObjs.length+' assessment objective'+(peerObjs.length>1?'s':'')+' — click to highlight all">assessed by '+peerObjs.length+'</span>':'')+
          '</span></div>';
       if(kids.length)h+=build(kids);
       h+='</li>';
@@ -513,12 +519,13 @@ function renderObjectiveTree(parts,rel){
       const odps=oid?odpsIn(p.prose):[];
       const smtId=oid?oid.replace(/-\d+$/,"").replace("_obj","_smt"):"";
       const hasPeer=smtId&&rel.smt.has(smtId);
+      const smtPart=(smtId&&smtId.indexOf("_smt.")>-1)?smtId.split("_smt.")[1]:(lab||"statement");
       h+='<li class="node"'+(oid?' id="pt-'+esc(oid)+'" data-oid="'+esc(oid)+'" data-kind="obj"':'')+
          (odps.length?' data-odps="'+esc(odps.join(','))+'"':'')+
          (hasPeer?' data-peer="pt-'+esc(smtId)+'"':'')+'>'+
          '<div class="lrow"><span class="ntext">'+
          (lab?'<span class="a53">'+esc(lab)+'</span>':'')+prose+idtag(oid)+
-         (hasPeer?'<span class="peer tosmt" data-target="pt-'+esc(smtId)+'" title="Jump to source statement item">→ stmt</span>':'')+
+         (hasPeer?'<span class="peer tosmt" data-target="pt-'+esc(smtId)+'" title="Assesses statement item '+esc(smtPart)+' — click to jump">assess '+esc(smtPart)+'</span>':'')+
          '</span></div>';
       if(kids.length)h+=build(kids);
       h+='</li>';
@@ -688,6 +695,7 @@ function relSet(el){
   } else {
     (el.dataset.odps||'').split(',').filter(Boolean).forEach(o=>{const d=document.getElementById('odp-'+o);if(d)out.add(d);});
     if(el.dataset.peer){const p=document.getElementById(el.dataset.peer);if(p)out.add(p);}
+    (el.dataset.peers||'').split(',').filter(Boolean).forEach(pid=>{const p=document.getElementById(pid);if(p)out.add(p);});
   }
   return out;
 }
@@ -699,7 +707,7 @@ function wireRelations(){
   const main=$('#main');
   main.addEventListener('mouseover',e=>{
     if(!relOn||relPinned)return;
-    const el=e.target.closest('.pchip[data-odp],[data-kind="odp"],.node[data-odps],.node[data-peer]');
+    const el=e.target.closest('.pchip[data-odp],[data-kind="odp"],.node[data-odps],.node[data-peer],.node[data-peers]');
     if(el===hoverRel)return; hoverRel=el;
     if(el)showRel(el); else clearRel();
   });
@@ -712,7 +720,10 @@ function wireRelations(){
     const odpcard=e.target.closest('[data-kind="odp"]');
     if(chip){const t=document.getElementById('odp-'+chip.dataset.odp);relPinned=true;showRel(chip);if(t)scrollFlash(t);return;}
     if(ub){const t=document.getElementById(ub.dataset.target);relPinned=true;if(t){showRel(t);scrollFlash(t);}return;}
-    if(peer){const t=document.getElementById(peer.dataset.target);relPinned=true;if(t){showRel(t);scrollFlash(t);}return;}
+    if(peer){relPinned=true;const t=document.getElementById(peer.dataset.target);
+      if(peer.classList.contains('toobj')){const src=peer.closest('.node');if(src)showRel(src);if(t)scrollFlash(t);}
+      else{if(t){showRel(t);scrollFlash(t);}}
+      return;}
     if(odpcard){relPinned=true;showRel(odpcard);return;}
     if(!e.target.closest('.node,.odp,.method,.pchip,.ubchip,.peer,.secnav,.crumb')){relPinned=false;clearRel();}
   });
