@@ -1,3 +1,6 @@
 .DS_Store
 Thumbs.db
 node_modules/
+
+# raw CCM bundle (kept out of the public repo; only the single catalog in catalogs/ is published)
+ccm-oscal/

@@ -5,6 +5,10 @@ Most control content on this site is the public-domain OSCAL data published by N
 > Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/). For research and educational purposes only; unofficial and not affiliated with NIST, CIS, CSA or FedRAMP. Where this viewer and the official publications differ, the official publications govern. Generated 2026-12-30.
 
 > **Third-party content note.** The CIS Critical Security Controls are published by the Center for Internet Security, not NIST, and are **not** public domain. The CIS material here is derived from CIS's own OSCAL release ([`CISecurity/CISControls_OSCAL`](https://github.com/CISecurity/CISControls_OSCAL)), which is distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) and the [CIS Controls Terms of Use](https://github.com/CISecurity/CISControls_OSCAL/blob/main/LICENSE.md). Trademarks and copyright remain with CIS. This is a non-commercial research/educational mirror; for any other use, obtain the content directly from CIS.
+>
+> The **CSA Cloud Controls Matrix** (v4.1.1) is likewise third-party: published by the Cloud Security Alliance and distributed as a licensed [machine-readable bundle](https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1) (free for internal use; commercial use and redistribution require CSA's permission). Copyright and trademarks remain with CSA. Included here as a non-commercial research/educational reference; obtain it directly from CSA for any other use.
+>
+> **FedRAMP** Rev 5 baselines are U.S. Government works (public domain), republished by the [OSCAL Foundation](https://github.com/OSCAL-Foundation/fedramp-resources). They layer FedRAMP's control selection and parameter values on NIST SP 800-53 Rev 5.
 
 ## SP 800-53 - Security & Privacy Controls
 
@@ -52,6 +56,20 @@ Non-NIST frameworks. See the third-party content note above. "Controls" counts t
 | Catalog | Version | Controls | Explorer | Official publication | OSCAL source |
 |---|---|---:|---|---|---|
 | **CIS Controls v8** | v8.0 | 171 | [Open](explorer.html?src=catalogs/CIS_Controls_v8_catalog.json&name=CIS%20Controls%20v8) | [cisecurity.org](https://www.cisecurity.org/controls/v8) | [`cis-controls-v8_OSCAL-1.0.xml`](https://github.com/CISecurity/CISControls_OSCAL/blob/main/src/catalogs/xml/cis-controls-v8_OSCAL-1.0.xml) (XML; converted to JSON for this site) |
+| **CSA CCM v4.1** | v4.1.1 | 490 | [Open](explorer.html?src=catalogs/CSA_CCM_v4.1_catalog.json&name=CSA%20CCM%20v4.1) | [cloudsecurityalliance.org](https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1) | CSA machine-readable bundle (gated; obtain from CSA) |
+
+"Controls" for CCM counts 207 control specifications plus their CAIQ assessment questions (490 OSCAL controls total) across 17 domains.
+
+## FedRAMP Rev 5 Baselines
+
+FedRAMP baselines (resolved) are public-domain U.S. Government works, layered on NIST SP 800-53 Rev 5. Republished via the OSCAL Foundation.
+
+| Catalog | Version | Controls | Explorer | Official publication | OSCAL source (JSON) |
+|---|---|---:|---|---|---|
+| **FedRAMP Rev 5 · LOW** | 3.0.0-rc1 | 156 | [Open](explorer.html?src=catalogs/FedRAMP_rev5_LOW-baseline-resolved-profile_catalog.json&name=FedRAMP%20Rev%205%20%C2%B7%20LOW) | [automate.fedramp.gov](https://automate.fedramp.gov/documentation/general-concepts/oscal-based-baselines) | [`FedRAMP_rev5_LOW-baseline-resolved-profile_catalog.json`](https://github.com/OSCAL-Foundation/fedramp-resources/blob/main/baselines/rev5/json/FedRAMP_rev5_LOW-baseline-resolved-profile_catalog.json) |
+| **FedRAMP Rev 5 · MODERATE** | 3.0.0-rc1 | 323 | [Open](explorer.html?src=catalogs/FedRAMP_rev5_MODERATE-baseline-resolved-profile_catalog.json&name=FedRAMP%20Rev%205%20%C2%B7%20MODERATE) | [automate.fedramp.gov](https://automate.fedramp.gov/documentation/general-concepts/oscal-based-baselines) | [`FedRAMP_rev5_MODERATE-baseline-resolved-profile_catalog.json`](https://github.com/OSCAL-Foundation/fedramp-resources/blob/main/baselines/rev5/json/FedRAMP_rev5_MODERATE-baseline-resolved-profile_catalog.json) |
+| **FedRAMP Rev 5 · HIGH** | 3.0.0-rc1 | 410 | [Open](explorer.html?src=catalogs/FedRAMP_rev5_HIGH-baseline-resolved-profile_catalog.json&name=FedRAMP%20Rev%205%20%C2%B7%20HIGH) | [automate.fedramp.gov](https://automate.fedramp.gov/documentation/general-concepts/oscal-based-baselines) | [`FedRAMP_rev5_HIGH-baseline-resolved-profile_catalog.json`](https://github.com/OSCAL-Foundation/fedramp-resources/blob/main/baselines/rev5/json/FedRAMP_rev5_HIGH-baseline-resolved-profile_catalog.json) |
+| **FedRAMP Rev 5 · LI-SaaS** | 3.0.0-rc1 | 156 | [Open](explorer.html?src=catalogs/FedRAMP_rev5_LI-SaaS-baseline-resolved-profile_catalog.json&name=FedRAMP%20Rev%205%20%C2%B7%20LI-SaaS) | [automate.fedramp.gov](https://automate.fedramp.gov/documentation/general-concepts/oscal-based-baselines) | [`FedRAMP_rev5_LI-SaaS-baseline-resolved-profile_catalog.json`](https://github.com/OSCAL-Foundation/fedramp-resources/blob/main/baselines/rev5/json/FedRAMP_rev5_LI-SaaS-baseline-resolved-profile_catalog.json) |
 
 ## Raw downloads
 
@@ -72,6 +90,11 @@ Every file is also available in this repo under [`catalogs/`](catalogs/) and can
 - **CSF 2.0** - [`NIST_CSF_v2.0_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json)
 - **AI RMF 1.0** - [`NIST_AI-RMF_v1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json)
 - **CIS Controls v8** (CIS, non-NIST) - official OSCAL XML: [`cis-controls-v8_OSCAL-1.0.xml`](https://raw.githubusercontent.com/CISecurity/CISControls_OSCAL/main/src/catalogs/xml/cis-controls-v8_OSCAL-1.0.xml)
+- **CSA CCM v4.1** (CSA, gated) - obtain the machine-readable bundle from [cloudsecurityalliance.org](https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1)
+- **FedRAMP Rev 5 · LOW** - [`FedRAMP_rev5_LOW-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/OSCAL-Foundation/fedramp-resources/main/baselines/rev5/json/FedRAMP_rev5_LOW-baseline-resolved-profile_catalog.json)
+- **FedRAMP Rev 5 · MODERATE** - [`FedRAMP_rev5_MODERATE-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/OSCAL-Foundation/fedramp-resources/main/baselines/rev5/json/FedRAMP_rev5_MODERATE-baseline-resolved-profile_catalog.json)
+- **FedRAMP Rev 5 · HIGH** - [`FedRAMP_rev5_HIGH-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/OSCAL-Foundation/fedramp-resources/main/baselines/rev5/json/FedRAMP_rev5_HIGH-baseline-resolved-profile_catalog.json)
+- **FedRAMP Rev 5 · LI-SaaS** - [`FedRAMP_rev5_LI-SaaS-baseline-resolved-profile_catalog.json`](https://raw.githubusercontent.com/OSCAL-Foundation/fedramp-resources/main/baselines/rev5/json/FedRAMP_rev5_LI-SaaS-baseline-resolved-profile_catalog.json)
 
 ## Baseline profiles (selection-only)
 

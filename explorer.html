@@ -330,15 +330,29 @@ function paramText(p){
 }
 function odpsIn(prose){const ids=[];const re=/\{\{\s*insert:\s*param,\s*([^}\s,]+)/g;let m;while((m=re.exec(String(prose||""))))ids.push(m[1]);return ids;}
 /* resolve {{ insert: param, ID }} inside a prose string -> relational chips */
+// minimal, safe inline markdown (OSCAL prose is markdown). Verified to make
+// no changes to NIST/FedRAMP/CIS prose; only catalogs like CCM use these markers.
+function mdInline(s){
+  return s
+    .replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/(^|[\s(\[])_([^_\n]+)_(?=[\s).,:;\]]|$)/g,'$1<em>$2</em>')
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>');
+}
 function resolveInline(prose){
   if(prose==null) return "";
-  return esc(prose).replace(/\{\{\s*insert:\s*param,\s*([^}\s,]+)[^}]*\}\}/g,(m,id)=>{
+  // protect {{ insert: param, id }} (ids may contain _/* ) with tokens before markdown
+  const chips=[];
+  let s=String(prose).replace(/\{\{\s*insert:\s*param,\s*([^}\s,]+)[^}]*\}\}/g,(m,id)=>{
     const p=PARAMS[id];
-    if(!p) return '<span class="pchip">[ '+esc(id)+' ]</span>';
-    const code=paramCode(p); const txt=paramText(p);
-    return '<span class="pchip" data-odp="'+esc(id)+'" title="'+esc(code+' · '+stripTags(txt))+'">'+
-           (code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</span>';
+    let html;
+    if(!p) html='<span class="pchip">[ '+esc(id)+' ]</span>';
+    else { const code=paramCode(p), txt=paramText(p);
+      html='<span class="pchip" data-odp="'+esc(id)+'" title="'+esc(code+' · '+stripTags(txt))+'">'+
+           (code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</span>'; }
+    chips.push(html); return "\u0000"+(chips.length-1)+"\u0000";
   });
+  s=mdInline(esc(s));
+  return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>chips[+i]);
 }
 /* plain-text insert resolution for the search corpus */
 function resolveInsertsText(prose){
@@ -593,8 +607,11 @@ function renderGuidance(c){
   if(!gs.length) return '';
   return gs.map(g=>{
     const nm=g.name==="example"?"Example":(g.name==="overview"?"Overview":"");
+    // some catalogs (e.g. CCM) put guidance text in nested item sub-parts rather than prose
+    const paras=[];
+    (function col(p){ if(p.prose!=null&&p.prose!=="") paras.push(resolveInline(p.prose)); (p.parts||[]).forEach(col); })(g);
     return (nm?'<div class="muted" style="font-weight:700;margin-top:6px">'+nm+idtag(g.id)+'</div>':'')+
-           '<div class="prose">'+resolveInline(g.prose||"")+'</div>';
+           (paras.length?paras.map(x=>'<div class="prose">'+x+'</div>').join(''):'<div class="prose"></div>');
   }).join('');
 }
 
@@ -650,7 +667,8 @@ function renderControl(c){
 
   let badges='';
   if(wd) badges+='<span class="badge wd">Withdrawn</span>';
-  if(parent) badges+='<span class="badge enh">Enhancement of '+esc(ctrlLabel(parent))+'</span>';
+  if(parent) badges+='<span class="badge enh">'+(c.class==="caiq-question"?'CAIQ question for ':'Enhancement of ')+esc(ctrlLabel(parent))+'</span>';
+  if(propVal(c,"is-lite")==="true") badges+='<span class="badge ig" title="Included in CCM Lite">CCM Lite</span>';
   const impl=propVal(c,"implementation-level"); if(impl) badges+='<span class="badge impl">'+esc(impl)+'</span>';
   if(propVal(c,"contributes-to-assurance")==="true") badges+='<span class="badge assure">Supports assurance</span>';
   const prio=propVal(c,"priority"); if(prio) badges+='<span class="badge">Priority '+esc(prio)+'</span>';

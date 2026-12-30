@@ -4,7 +4,7 @@ A small, fast, **static** site that collects every NIST [OSCAL](https://pages.ni
 
 A clean deep-indigo and teal interface (Source Sans Pro).
 
-![catalogs](https://img.shields.io/badge/catalogs-15-25c8bf) ![controls](https://img.shields.io/badge/controls-4%2C500%2B-271c49) ![OSCAL](https://img.shields.io/badge/OSCAL-live%20parse-3b2b78)
+![catalogs](https://img.shields.io/badge/catalogs-20-25c8bf) ![controls](https://img.shields.io/badge/controls-6%2C000%2B-271c49) ![OSCAL](https://img.shields.io/badge/OSCAL-live%20parse-3b2b78)
 
 > **Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/).** Provided for **research and educational purposes only**. Unofficial; not affiliated with, endorsed by, or an official product of NIST, CIS, CSA or FedRAMP.
 
@@ -14,7 +14,7 @@ A clean deep-indigo and teal interface (Source Sans Pro).
 |---|---|
 | [`index.html`](index.html) | Landing page - a filterable grid of every standard, grouped and searchable. |
 | [`explorer.html`](explorer.html) | One generic OSCAL explorer engine. Open any catalog with `explorer.html?src=catalogs/<file>.json&name=<label>`. |
-| [`catalogs/`](catalogs/) | 15 OSCAL catalog JSON files - the NIST public-domain set (from `usnistgov/oscal-content`) plus **CIS Controls v8** (converted from CIS's official OSCAL XML; see licensing note in [CATALOGS.md](CATALOGS.md)). |
+| [`catalogs/`](catalogs/) | 20 OSCAL catalog JSON files - the NIST public-domain set (from `usnistgov/oscal-content`), the **FedRAMP Rev 5** baselines (public domain, via the OSCAL Foundation), plus **CIS Controls v8** and **CSA CCM v4.1** (third-party; see licensing note in [CATALOGS.md](CATALOGS.md)). |
 | [`CATALOGS.md`](CATALOGS.md) | Official source links for every file + the NIST publication pages. |
 
 ## Catalogs included
@@ -26,6 +26,8 @@ A clean deep-indigo and teal interface (Source Sans Pro).
 - **Cybersecurity Framework (CSF) 2.0**
 - **AI Risk Management Framework (AI RMF) 1.0**
 - **CIS Critical Security Controls v8** (Center for Internet Security - non-NIST; IG1/IG2/IG3, asset type and security function tagged)
+- **CSA Cloud Controls Matrix v4.1** (Cloud Security Alliance - 17 cloud domains, implementation guidance and CAIQ questions)
+- **FedRAMP Rev 5 baselines** - Low / Moderate / High / Tailored LI-SaaS (resolved, with the full assessment objective layer)
 
 See [CATALOGS.md](CATALOGS.md) for every official link.
 
@@ -61,11 +63,14 @@ Then in the repo: **Settings → Pages → Build from branch → `main` / `/ (ro
 Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/). This project is provided **for research and educational purposes only** and is not affiliated with, endorsed by, or an official product of NIST, CIS, CSA or FedRAMP.
 
 Most control content is the **public-domain** OSCAL data published by NIST in
-[`usnistgov/oscal-content`](https://github.com/usnistgov/oscal-content). This viewer is **unofficial**; where it and the
-official NIST publications differ, the [NIST publications](https://csrc.nist.gov/) govern. The viewer code in this repo is
-free to use and adapt.
+[`usnistgov/oscal-content`](https://github.com/usnistgov/oscal-content). The **FedRAMP Rev 5** baselines are also public-domain
+U.S. Government works, republished via the [OSCAL Foundation](https://github.com/OSCAL-Foundation/fedramp-resources). This viewer
+is **unofficial**; where it and the official NIST/FedRAMP publications differ, the official publications govern. The viewer code
+in this repo is free to use and adapt.
 
-**CIS Controls v8 is a third-party exception:** it is published by the Center for Internet Security (not NIST, not public
-domain), derived here from CIS's own OSCAL release ([`CISecurity/CISControls_OSCAL`](https://github.com/CISecurity/CISControls_OSCAL))
-under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) and the CIS Controls Terms of Use. Included here as a
-non-commercial research/educational reference; CIS retains all copyright and trademarks. For any other use, obtain it directly from CIS.
+**CIS Controls v8 and CSA CCM v4.1 are third-party exceptions:** CIS Controls are published by the Center for Internet Security
+(not public domain), derived here from CIS's own OSCAL release ([`CISecurity/CISControls_OSCAL`](https://github.com/CISecurity/CISControls_OSCAL))
+under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) and the CIS Controls Terms of Use. The CSA Cloud
+Controls Matrix is published by the Cloud Security Alliance and distributed as a licensed [machine-readable bundle](https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1)
+(free for internal use; commercial use and redistribution require CSA's permission). Both are included here as non-commercial
+research/educational references; CIS and CSA retain all copyright and trademarks. For any other use, obtain them directly from CIS/CSA.
