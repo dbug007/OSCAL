@@ -184,7 +184,10 @@
   .method.TEST{border-top:3px solid var(--yellow)} .method.TEST .mh{color:#12649a}
   .method .mo{white-space:pre-wrap;font-size:13px;color:#2e3540;margin-top:7px}
 
-  .prose{white-space:pre-wrap;color:#222a33}
+  .prose{color:#222a33}
+  .prose p{margin:0 0 10px} .prose p:last-child{margin-bottom:0}
+  .prose ul.plist{margin:0 0 10px;padding-left:22px} .prose ul.plist li{margin:3px 0}
+  .prose ul.plist:last-child{margin-bottom:0}
   .muted{color:var(--muted)}
   .empty{color:#a7b1bd;font-style:italic}
   .rhint{font-size:12px;color:var(--muted);margin:-4px 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -351,8 +354,33 @@ function resolveInline(prose){
            (code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</span>'; }
     chips.push(html); return "\u0000"+(chips.length-1)+"\u0000";
   });
-  s=mdInline(esc(s));
+  s=mdInline(esc(s)).replace(/\n+/g,"<br>").replace(/^(?:<br>)+|(?:<br>)+$/g,"");
   return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>chips[+i]);
+}
+// block-level prose renderer: paragraphs + bullet lists, clean HTML (no pre-wrap).
+// Used for guidance and other multi-paragraph prose (e.g. CCM).
+function mdBlock(prose){
+  if(prose==null||prose==="") return "";
+  const chips=[];
+  let s=String(prose).replace(/\{\{\s*insert:\s*param,\s*([^}\s,]+)[^}]*\}\}/g,(m,id)=>{
+    const p=PARAMS[id]; let html;
+    if(!p) html='<span class="pchip">[ '+esc(id)+' ]</span>';
+    else{const code=paramCode(p),txt=paramText(p);
+      html='<span class="pchip" data-odp="'+esc(id)+'" title="'+esc(code+" · "+stripTags(txt))+'">'+(code?'<span class="code">'+esc(code)+'</span>':'')+esc(clip(stripTags(txt),120))+'</span>';}
+    chips.push(html); return "\u0000"+(chips.length-1)+"\u0000";
+  });
+  const lines=s.replace(/\r\n/g,"\n").split("\n");
+  let out="",inList=false;
+  const closeList=()=>{if(inList){out+="</ul>";inList=false;}};
+  for(const raw of lines){
+    const line=raw.replace(/^[\s ]+/,"").replace(/[ \t ]{2,}/g," ").replace(/\s+$/,"");
+    if(!line) continue;
+    const bul=line.match(/^[-*]\s+(.*)$/);
+    if(bul){ if(!inList){out+='<ul class="plist">';inList=true;} out+="<li>"+mdInline(esc(bul[1]))+"</li>"; }
+    else{ closeList(); out+="<p>"+mdInline(esc(line))+"</p>"; }
+  }
+  closeList();
+  return out.replace(/\u0000(\d+)\u0000/g,(m,i)=>chips[+i]);
 }
 /* plain-text insert resolution for the search corpus */
 function resolveInsertsText(prose){
@@ -608,10 +636,10 @@ function renderGuidance(c){
   return gs.map(g=>{
     const nm=g.name==="example"?"Example":(g.name==="overview"?"Overview":"");
     // some catalogs (e.g. CCM) put guidance text in nested item sub-parts rather than prose
-    const paras=[];
-    (function col(p){ if(p.prose!=null&&p.prose!=="") paras.push(resolveInline(p.prose)); (p.parts||[]).forEach(col); })(g);
+    const blocks=[];
+    (function col(p){ if(p.prose!=null&&p.prose!=="") blocks.push(mdBlock(p.prose)); (p.parts||[]).forEach(col); })(g);
     return (nm?'<div class="muted" style="font-weight:700;margin-top:6px">'+nm+idtag(g.id)+'</div>':'')+
-           (paras.length?paras.map(x=>'<div class="prose">'+x+'</div>').join(''):'<div class="prose"></div>');
+           '<div class="prose">'+blocks.join('')+'</div>';
   }).join('');
 }
 
