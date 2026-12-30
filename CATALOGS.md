@@ -1,8 +1,10 @@
-# NIST OSCAL Catalogs - Source Links
+# OSCAL Catalogs - Source Links
 
-All control content on this site is the public-domain OSCAL data published by NIST in the [`usnistgov/oscal-content`](https://github.com/usnistgov/oscal-content) repository. The table below lists every catalog bundled in [`catalogs/`](catalogs/), with a link to the **interactive explorer**, the **official NIST publication**, and the **canonical OSCAL source file**.
+Most control content on this site is the public-domain OSCAL data published by NIST in the [`usnistgov/oscal-content`](https://github.com/usnistgov/oscal-content) repository. The table below lists every catalog bundled in [`catalogs/`](catalogs/), with a link to the **interactive explorer**, the **official publication**, and the **canonical OSCAL source file**.
 
-> Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/). For research and educational purposes only; unofficial and not affiliated with NIST or FedRAMP. Where this viewer and the official NIST publications differ, the NIST publications govern. Generated 2026-12-23.
+> Created by [Deepak](https://www.linkedin.com/in/deepakkpoddar/). For research and educational purposes only; unofficial and not affiliated with NIST, CIS, CSA or FedRAMP. Where this viewer and the official publications differ, the official publications govern. Generated 2026-12-30.
+
+> **Third-party content note.** The CIS Critical Security Controls are published by the Center for Internet Security, not NIST, and are **not** public domain. The CIS material here is derived from CIS's own OSCAL release ([`CISecurity/CISControls_OSCAL`](https://github.com/CISecurity/CISControls_OSCAL)), which is distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) and the [CIS Controls Terms of Use](https://github.com/CISecurity/CISControls_OSCAL/blob/main/LICENSE.md). Trademarks and copyright remain with CIS. This is a non-commercial research/educational mirror; for any other use, obtain the content directly from CIS.
 
 ## SP 800-53 - Security & Privacy Controls
 
@@ -43,6 +45,14 @@ All control content on this site is the public-domain OSCAL data published by NI
 | **CSF 2.0** | v1.2.1 | 219 | [Open](explorer.html?src=catalogs/NIST_CSF_v2.0_catalog.json&name=CSF%202.0) | [csrc.nist.gov](https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final) | [`NIST_CSF_v2.0_catalog.json`](https://github.com/usnistgov/oscal-content/blob/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json) |
 | **AI RMF 1.0** | v1.0.0 | 91 | [Open](explorer.html?src=catalogs/NIST_AI-RMF_v1_catalog.json&name=AI%20RMF%201.0) | [nist.gov](https://www.nist.gov/itl/ai-risk-management-framework) | [`NIST_AI-RMF_v1_catalog.json`](https://github.com/usnistgov/oscal-content/blob/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json) |
 
+## Industry Frameworks (CIS, CSA)
+
+Non-NIST frameworks. See the third-party content note above. "Controls" counts the 18 CIS Controls plus their 153 Safeguards.
+
+| Catalog | Version | Controls | Explorer | Official publication | OSCAL source |
+|---|---|---:|---|---|---|
+| **CIS Controls v8** | v8.0 | 171 | [Open](explorer.html?src=catalogs/CIS_Controls_v8_catalog.json&name=CIS%20Controls%20v8) | [cisecurity.org](https://www.cisecurity.org/controls/v8) | [`cis-controls-v8_OSCAL-1.0.xml`](https://github.com/CISecurity/CISControls_OSCAL/blob/main/src/catalogs/xml/cis-controls-v8_OSCAL-1.0.xml) (XML; converted to JSON for this site) |
+
 ## Raw downloads
 
 Every file is also available in this repo under [`catalogs/`](catalogs/) and can be fetched directly from NIST:
@@ -61,6 +71,7 @@ Every file is also available in this repo under [`catalogs/`](catalogs/) and can
 - **SP 800-218 (SSDF)** - [`NIST_SP800-218_ver1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json)
 - **CSF 2.0** - [`NIST_CSF_v2.0_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json)
 - **AI RMF 1.0** - [`NIST_AI-RMF_v1_catalog.json`](https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/AI100-1/ver1/json/NIST_AI-RMF_v1_catalog.json)
+- **CIS Controls v8** (CIS, non-NIST) - official OSCAL XML: [`cis-controls-v8_OSCAL-1.0.xml`](https://raw.githubusercontent.com/CISecurity/CISControls_OSCAL/main/src/catalogs/xml/cis-controls-v8_OSCAL-1.0.xml)
 
 ## Baseline profiles (selection-only)
 

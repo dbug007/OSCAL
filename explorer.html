@@ -115,6 +115,9 @@
   .badge.assure{background:#e5f1fb;color:#105a8a;border-color:#b4d3ed}
   .badge.enh{background:#edecf4;color:var(--lpurple);border-color:#d3d2e2}
   .badge.impl{background:#e9edf3;color:var(--egg);border-color:#d0d8e4}
+  .badge.ig{background:#e4f6f3;color:#0e6f68;border-color:#bfe6e0}
+  .badge.asset{background:#eef0f7;color:var(--lpurple);border-color:#d7d9ea}
+  .badge.func{background:#f3eefb;color:#5a3ba8;border-color:#e0d4f2}
 
   nav.secnav{position:sticky;top:0;z-index:12;display:flex;gap:6px;flex-wrap:wrap;padding:11px 0;
              background:var(--bg);margin-top:8px;border-bottom:1px solid var(--line)}
@@ -295,6 +298,8 @@ function propVal(obj,name,cls){
   const m=ps.find(p=>p.name===name&&(cls===undefined||p.class===cls));
   return m?m.value:(ps.find(p=>p.name===name)||{}).value;
 }
+function propVals(obj,name){return ((obj&&obj.props)||[]).filter(p=>p.name===name).map(p=>p.value);}
+function ucfirst(s){return s?String(s).charAt(0).toUpperCase()+String(s).slice(1):s;}
 function ctrlLabel(c){
   const ps=(c.props||[]).filter(p=>p.name==="label");
   const plain=ps.find(p=>!p.class); if(plain) return plain.value;
@@ -492,7 +497,7 @@ function renderStatementTree(parts,rel){
          '<div class="lrow">'+
          '<span class="nlab">'+esc(lab)+'</span>'+
          '<span class="ntext">'+prose+idtag(oid)+
-           (hasPeer?'<span class="peer toobj" data-target="'+esc(peerObjs[0])+'" title="Assessed by '+peerObjs.length+' assessment objective'+(peerObjs.length>1?'s':'')+' — click to highlight all">assessed by '+peerObjs.length+'</span>':'')+
+           (hasPeer?'<span class="peer toobj" data-target="'+esc(peerObjs[0])+'" title="Assessed by '+peerObjs.length+' assessment objective'+(peerObjs.length>1?'s':'')+' - click to highlight all">assessed by '+peerObjs.length+'</span>':'')+
          '</span></div>';
       if(kids.length)h+=build(kids);
       h+='</li>';
@@ -525,7 +530,7 @@ function renderObjectiveTree(parts,rel){
          (hasPeer?' data-peer="pt-'+esc(smtId)+'"':'')+'>'+
          '<div class="lrow"><span class="ntext">'+
          (lab?'<span class="a53">'+esc(lab)+'</span>':'')+prose+idtag(oid)+
-         (hasPeer?'<span class="peer tosmt" data-target="pt-'+esc(smtId)+'" title="Assesses statement item '+esc(smtPart)+' — click to jump">assess '+esc(smtPart)+'</span>':'')+
+         (hasPeer?'<span class="peer tosmt" data-target="pt-'+esc(smtId)+'" title="Assesses statement item '+esc(smtPart)+' - click to jump">assess '+esc(smtPart)+'</span>':'')+
          '</span></div>';
       if(kids.length)h+=build(kids);
       h+='</li>';
@@ -649,6 +654,10 @@ function renderControl(c){
   const impl=propVal(c,"implementation-level"); if(impl) badges+='<span class="badge impl">'+esc(impl)+'</span>';
   if(propVal(c,"contributes-to-assurance")==="true") badges+='<span class="badge assure">Supports assurance</span>';
   const prio=propVal(c,"priority"); if(prio) badges+='<span class="badge">Priority '+esc(prio)+'</span>';
+  // CIS Controls: implementation groups + asset type + security function
+  propVals(c,"implementation-group").forEach(g=>badges+='<span class="badge ig" title="Implementation Group '+esc(g)+'">IG'+esc(g)+'</span>');
+  const at=propVal(c,"asset-type"); if(at) badges+='<span class="badge asset" title="Asset type">'+esc(ucfirst(at))+'</span>';
+  const sf=propVal(c,"security-function"); if(sf) badges+='<span class="badge func" title="Security function">'+esc(ucfirst(sf))+'</span>';
 
   const nav=[];
   let body='';
